@@ -229,12 +229,12 @@ export const PROJECTS = [
 /* ─── Thông số công trình ─────────────────────────────────────────────
  * `null` = chưa cung cấp. Giao diện hiển thị "—" chứ không đoán. */
 export const SPECS = {
-  'PRJ-01': { dientich: null, sophong: null, thoigian: null, mucdautu: null },
-  'PRJ-02': { dientich: null, sophong: null, thoigian: null, mucdautu: null },
-  'PRJ-03': { dientich: null, sophong: null, thoigian: null, mucdautu: null },
-  'PRJ-04': { dientich: null, sophong: null, thoigian: null, mucdautu: null },
-  'PRJ-05': { dientich: null, sophong: null, thoigian: null, mucdautu: null },
-  'PRJ-06': { dientich: null, sophong: null, thoigian: null, mucdautu: null }
+  'PRJ-01': { dientich: null, sophong: null, thoigian: null },
+  'PRJ-02': { dientich: null, sophong: null, thoigian: null },
+  'PRJ-03': { dientich: null, sophong: null, thoigian: null },
+  'PRJ-04': { dientich: null, sophong: null, thoigian: null },
+  'PRJ-05': { dientich: null, sophong: null, thoigian: null },
+  'PRJ-06': { dientich: null, sophong: null, thoigian: null }
 }
 
 export const SPEC_LABELS = [
@@ -243,8 +243,7 @@ export const SPEC_LABELS = [
   ['sophong',  'Số phòng'],
   ['phongcach','Phong cách'],
   ['tongmau',  'Tông màu chủ đạo'],
-  ['thoigian', 'Thời gian thi công'],
-  ['mucdautu', 'Mức đầu tư']
+  ['thoigian', 'Thời gian thi công']
 ]
 
 /* ─── Dịch vụ và quy trình ─────────────────────────────────────────── */

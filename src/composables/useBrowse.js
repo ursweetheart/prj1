@@ -28,8 +28,9 @@ export function sortSpaces(list, key) {
   return by ? [...list].sort((a, b) => by(a, b) || String(a.id).localeCompare(String(b.id), 'en', { numeric: true })) : list
 }
 
-/* spaces, facets: getters. Facets come from /taxonomy (API) or data/index.js (demo). */
-export function useBrowse(spaces, facets) {
+/* spaces, facets: getters. Facets come from /taxonomy (API) or data/index.js (demo).
+   groupOf (optional): counts then tell how many groups (projects) a choice gives, not how many photos. */
+export function useBrowse(spaces, facets, groupOf = null) {
   const all = () => spaces() || []
   const dims = () => facets() || []
   const selected = reactive({}) // facet id -> chosen option ids; filled lazily, facets may load later
@@ -95,7 +96,8 @@ export function useBrowse(spaces, facets) {
       out[f.id] = {}
       f.options.forEach(o => {
         const probe = { ...selected, [f.id]: cur.includes(o.id) ? cur : cur.concat(o.id) }
-        out[f.id][o.id] = all().filter(s => matches(s, probe)).length
+        const hit = all().filter(s => matches(s, probe))
+        out[f.id][o.id] = groupOf ? new Set(hit.map(groupOf)).size : hit.length
       })
     })
     return out

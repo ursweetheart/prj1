@@ -144,6 +144,7 @@ export const toCard = r => ({
   apiId: r.id,
   path: r.relative_path,
   projectName: r.relative_path.split('/')[0].replace(/_/g, ' '),
+  project: r.relative_path.split('/')[0].replace(/_/g, '-'), // slug of the project the photo belongs to (folder = slug with _)
   space: spaceLabel(r.space_type),
   img: imageUrl(r.relative_path),
   srcset: imageSrcset(r),
@@ -164,7 +165,7 @@ export const toFacet = d => ({
 /* seq-10 / BFD 1.1-1.2 (search-explanations): project filter. sel {dimension: [codes]}, area [from, to] (m2, either empty) */
 export function projectFilterParams(sel = {}, area = [], sort = 'moi_nhat') {
   const pairs = []
-  for (const dim of ['phong_cach', 'loai_cong_trinh', 'muc_dau_tu']) for (const v of sel[dim] || []) pairs.push([dim, v])
+  for (const dim of ['phong_cach', 'loai_cong_trinh']) for (const v of sel[dim] || []) pairs.push([dim, v])
   if (area[0] !== undefined && area[0] !== null && area[0] !== '') pairs.push(['dien_tich_tu', String(area[0])])
   if (area[1] !== undefined && area[1] !== null && area[1] !== '') pairs.push(['dien_tich_den', String(area[1])])
   if (sort && sort !== 'moi_nhat') pairs.push(['sap_xep', sort])

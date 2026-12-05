@@ -37,6 +37,8 @@ const router = createRouter({
       name: 'du-an',
       component: () => import('@/views/ProjectView.vue')
     },
+    // một dự án trong mục "Không gian": mọi ảnh đã đăng của dự án
+    { path: '/khong-gian/du-an/:slug', name: 'khong-gian-du-an', component: () => import('@/views/SpaceProjectView.vue') },
     {
       path: '/khong-gian/:id(\\d+)',
       name: 'khong-gian',

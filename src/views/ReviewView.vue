@@ -193,7 +193,7 @@ import {
 import HotspotEditor from '@/components/HotspotEditor.vue'
 import TagInput from '@/components/TagInput.vue'
 
-const HUMAN = ['loai_cong_trinh', 'muc_dau_tu'] // the AI cannot see these; staff fill them per project
+const HUMAN = ['loai_cong_trinh'] // the AI cannot see these; staff fill them per project
 
 /* /quan-tri#p-<folder> (from the project results page): open the published tab and scroll to that project */
 const route = useRoute()
