@@ -20,6 +20,7 @@ import requests
 
 from pipeline.assistant import FORBIDDEN, validate_kb
 from pipeline.multimodal_classifier import MultimodalClassifier
+from pipeline import vertex
 from pipeline.store import DSN
 
 MARK = "[AI SINH - CHƯA DUYỆT]"
@@ -89,8 +90,7 @@ def folders(per_folder):
 
 def ask(clf, images, facts):
     creds = clf._get_vertex_credentials()
-    url = (f"https://{clf.location}-aiplatform.googleapis.com/v1/projects/{creds.project_id}/locations/{clf.location}"
-           f"/publishers/google/models/{clf.model}:generateContent")
+    url = vertex.endpoint(creds.project_id, clf.location, clf.model, "generateContent")
     parts = [{"text": PROMPT.format(n=len(images), facts=facts, q=QUESTIONS)}]
     for p in images:
         b64, mime = clf._prepare_image_payload(Path("image_d3") / p)

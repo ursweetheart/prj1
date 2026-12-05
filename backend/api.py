@@ -33,7 +33,7 @@ from pipeline import (behaviour, explain, home_suggestions, hours, project_filte
                       topic_guard, trends, value_suggest, vertex, weekly_report)
 from pipeline.assistant import KB_KINDS, respond, with_services
 from auth import APPROVERS, ROLES, STAFF, optional_user, require
-from pipeline.search import MIN_IMAGE_SCORE, by_image, by_text, embed_photo, similar_to
+from pipeline.search import MIN_IMAGE_SCORE, ROOM_COVER, by_image, by_text, embed_photo, similar_to
 from pipeline.store import DSN, save_records
 from ratelimit import check as rate_check, limit
 
@@ -176,6 +176,7 @@ def list_spaces(space_type: Optional[str] = None, design_style: Optional[str] = 
                 review_status: Optional[str] = None, limit: int = 50, offset: int = 0,
                 ids: Optional[str] = Query(default=None, pattern=r"^\d+(,\d+)*$", description="comma list, ≤ 60"),
                 tra_ve: bool = Query(default=False, description="staff: only drafts returned with a reason"),
+                theo_phong: bool = Query(default=False, description="one photo per room"),
                 user=Depends(optional_user)):
     id_list = [int(i) for i in ids.split(",")] if ids else None  # the browser collection shows its photos in one call
     if id_list and len(id_list) > bo_suu_tap.MAX_ITEMS:
@@ -192,8 +193,10 @@ def list_spaces(space_type: Optional[str] = None, design_style: Optional[str] = 
             "FROM space LEFT JOIN hx ON hx.space_id = space.id WHERE (%(t)s::text IS NULL OR space_type=%(t)s) "
             "AND (NOT %(rv)s OR ly_do_duyet->>'loai' IN ('tra_ve', 'mo_lai', 'go_xuong')) "
             "AND (%(s)s::text IS NULL OR design_style=%(s)s) AND (%(r)s::text IS NULL OR review_status=%(r)s) "
-            "AND (%(i)s::int[] IS NULL OR id = ANY(%(i)s)) ORDER BY id LIMIT %(l)s OFFSET %(o)s",
+            "AND (%(i)s::int[] IS NULL OR id = ANY(%(i)s)) "
+            f"AND (%(i)s::int[] IS NOT NULL OR {ROOM_COVER}) ORDER BY id LIMIT %(l)s OFFSET %(o)s",  # saved ids: as saved
             {"t": space_type, "s": design_style, "r": review_status, "i": id_list, "rv": tra_ve and staff,
+             "g": theo_phong, "p": not staff or review_status == "published",
              "l": max(min(limit, 200), len(id_list or [])), "o": offset}).fetchall()
 
 
@@ -208,13 +211,13 @@ def get_space(space_id: int, user=Depends(optional_user)):
 
 
 @app.get("/spaces/{space_id}/similar")
-def similar(space_id: int, k: int = 6, user=Depends(optional_user)):
+def similar(space_id: int, k: int = 6, theo_phong: bool = False, user=Depends(optional_user)):
     with _db() as c:
         row = c.execute("SELECT relative_path, review_status FROM space WHERE id=%s", (space_id,)).fetchone()
     staff = _is_staff(user)
     if not row or (row["review_status"] != "published" and not staff):
         raise HTTPException(404, "space not found")
-    hits = _hits(similar_to(row["relative_path"], min(k, 24), published_only=not staff))
+    hits = _hits(similar_to(row["relative_path"], min(k, 24), published_only=not staff, rooms=theo_phong or not staff))
     with _db() as c:  # seq-2 b9-b10: why each one is similar, from the labels it shares with this photo
         why = explain.shared_reasons(c, space_id, [h["id"] for h in hits])
     return [{**h, "ly_do": why.get(h["id"], [])} for h in hits]
@@ -331,7 +334,7 @@ WEAK_HINT = "Ít kết quả thật sát. Bạn thử mô tả cụ thể hơn: 
 
 
 @app.get("/search")
-def search(q: str, space_type: Optional[str] = None, k: int = 6, user=Depends(optional_user)):
+def search(q: str, space_type: Optional[str] = None, k: int = 6, theo_phong: bool = False, user=Depends(optional_user)):
     """seq-11: room type / style named in the description become hard filters (an explicit space_type wins), the rest
     is compared by meaning; each result says which of its labels the description named; weak matches get a hint."""
     _check_value("khong_gian", "space_type", space_type)
@@ -339,7 +342,8 @@ def search(q: str, space_type: Optional[str] = None, k: int = 6, user=Depends(op
     cons = [c for c in found if not (space_type and c["chieu"] == "khong_gian")]
     room = space_type or next((c["ma"] for c in cons if c["chieu"] == "khong_gian"), None)
     style = next((c["ma"] for c in cons if c["chieu"] == "phong_cach"), None)
-    rows = by_text(rest or q, room, min(k, 24), published_only=not _is_staff(user), design_style=style)
+    staff = _is_staff(user)
+    rows = by_text(rest or q, room, min(k, 24), published_only=not staff, design_style=style, rooms=theo_phong or not staff)
     hits = _hits(rows)
     with _db() as c:
         why = explain.text_reasons(c, q, cons, [h["id"] for h in hits])
@@ -350,7 +354,7 @@ def search(q: str, space_type: Optional[str] = None, k: int = 6, user=Depends(op
 
 @app.post("/search/image", dependencies=[Depends(limit("search_image", 10, 60))])
 def search_image(file: UploadFile = File(...), space_type: Optional[str] = Form(None), k: int = 6,
-                 user=Depends(optional_user)):
+                 theo_phong: bool = False, user=Depends(optional_user)):
     """seq-8: the photo is embedded in memory and never stored. Not an interior -> a polite refusal and no results;
     otherwise its likely style and tone (from the closest library photos) and the results with reasons."""
     if Path(file.filename or "").suffix.lower() not in IMAGE_TYPES:
@@ -371,7 +375,7 @@ def search_image(file: UploadFile = File(...), space_type: Optional[str] = Form(
         if explain.interior_score(vec) < INTERIOR_MIN or not best or best["s"] < MIN_IMAGE_SCORE:
             return {"noi_that": False, "thong_bao": NOT_INTERIOR, "dac_diem": {}, "ket_qua": []}
         traits = explain.traits(c, vec, published_only=not staff)
-    hits = _hits(by_image(None, space_type, k, published_only=not staff, vec=vec))
+    hits = _hits(by_image(None, space_type, k, published_only=not staff, vec=vec, rooms=theo_phong or not staff))
     with _db() as c:  # a result's labels that match the photo's traits
         labs = explain.labels(c, [h["id"] for h in hits])
     want = {(d, t["ma"]) for d, t in traits.items()}

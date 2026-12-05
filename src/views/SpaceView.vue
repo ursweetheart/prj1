@@ -36,7 +36,8 @@
         <aside v-if="hotspots.length || space.materials?.length || palette.length" class="sv-info">
           <div v-if="hotspots.length">
             <p class="sv-label">Món đồ trong ảnh</p>
-            <button class="sv-toggle" type="button" :aria-pressed="String(showSpots)" @click="showSpots = !showSpots">
+            <button class="btn btn-secondary btn-sm sv-spots" type="button" :aria-pressed="String(showSpots)" @click="showSpots = !showSpots">
+              <Icon :name="showSpots ? 'close' : 'plus'" size="16" />
               {{ showSpots ? 'Ẩn điểm đánh dấu' : 'Hiện điểm đánh dấu' }} ({{ hotspots.length }})
             </button>
           </div>
@@ -170,6 +171,7 @@ watch(() => route.params.id, async id => {
 .sv-chips { display: flex; flex-wrap: wrap; gap: 6px }
 .sv-toggle { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink-2) }
 .sv-toggle:hover { color: var(--ink) }
+.sv-spots[aria-pressed="true"] { color: var(--ink); border-color: var(--accent) } /* markers on: accent edge, like the markers */
 .sv-similar { margin-top: clamp(56px, 7vw, 96px); scroll-margin-top: 110px }
 .sv-similar .projects-title { margin-bottom: clamp(20px, 3vw, 32px) }
 </style>

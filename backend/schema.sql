@@ -642,3 +642,7 @@ ALTER TABLE du_an ADD COLUMN IF NOT EXISTS du_an_bat_dong_san text CHECK (length
 ALTER TABLE du_an ADD COLUMN IF NOT EXISTS so_ngay_thi_cong int CHECK (so_ngay_thi_cong > 0);
 UPDATE du_an SET so_ngay_thi_cong = substring(thoi_gian_thi_cong FROM '^\s*(\d+)\s*ngày')::int
  WHERE so_ngay_thi_cong IS NULL AND thoi_gian_thi_cong ~ '^\s*\d+\s*ngày';
+-- One room, several photos (group_rooms.py): visitors see one photo per room, the published cover else the lowest id.
+ALTER TABLE space ADD COLUMN IF NOT EXISTS phong text;                       -- '<du_an_slug>/<n>', NULL = its own room
+ALTER TABLE space ADD COLUMN IF NOT EXISTS dai_dien boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS space_phong ON space (phong);

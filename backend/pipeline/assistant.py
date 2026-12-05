@@ -51,13 +51,13 @@ APPOINTMENT_WORDS = ("hen", "dat lich", "tu van truc tiep", "gap kien truc su", 
 # Small talk: a message made only of a greeting / thanks / goodbye (plus polite filler) is answered here, never handed
 # to an architect, logged as a knowledge gap or turned into a lead. Anything with more words goes the normal way.
 SMALL_TALK = {
-    "chao": {"chao", "xin", "hello", "hi", "hey", "alo", "helo", "hellu", "morning", "afternoon", "evening"},
+    "chao": {"chao", "xin", "hello", "hi", "hey", "alo", "helo", "hellu", "helloo", "hellooo", "hii", "he", "lo", "yo", "morning", "afternoon", "evening"},
     "cam_on": {"cam", "on", "thanks", "thank", "you", "tks", "thx", "ty"},
     "tam_biet": {"tam", "biet", "bye", "goodbye", "hen", "gap", "lai"},
 }
 SMALL_TALK_FILLER = {"ban", "shop", "ad", "admin", "d3", "studio", "a", "em", "anh", "chi", "minh", "toi", "nhe", "nha",
                      "nhieu", "rat", "oi", "moi", "nguoi", "nhe", "ok", "oke", "okay", "vang", "da", "buoi", "sang", "chieu",
-                     "trua", "good", "team", "tro", "ly", "bot"}
+                     "trua", "good", "team", "tro", "ly", "bot", "there", "so", "much", "very"}
 SMALL_TALK_REPLY = {
     "chao": ("Xin chào! Mình là trợ lý của D3 Studio. Bạn có thể hỏi về phong cách, quy trình, chi phí thiết kế, "
              "hoặc mô tả không gian bạn muốn (vd: phòng khách chung cư 70 m² phong cách Japandi) để mình gợi ý dự án phù hợp."),

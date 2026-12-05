@@ -220,7 +220,7 @@ export const rejectValueCandidate = id => request('POST', `/taxonomy/value-candi
 export const lastSearch = reactive({ kind: null, rang_buoc: [], goi_y: null, noi_that: null, thong_bao: null, dac_diem: {} })
 export const clearSearch = () => Object.assign(lastSearch, { kind: null, rang_buoc: [], goi_y: null, noi_that: null, thong_bao: null, dac_diem: {} })
 export async function searchSpaces(q, k = 12) {
-  const r = await get('/search', { q, k })
+  const r = await get('/search', { q, k, theo_phong: 1 }) // the site shows one photo per room, also to staff
   const rows = Array.isArray(r) ? r : r.ket_qua
   Object.assign(lastSearch, { kind: 'mo_ta', rang_buoc: r.rang_buoc || [], goi_y: r.goi_y || null, noi_that: null, thong_bao: null, dac_diem: {} })
   if (String(q || '').trim()) trackEvent('tim_kiem', { doi_tuong: 'mo_ta', so_ket_qua: rows.length })
@@ -229,7 +229,7 @@ export async function searchSpaces(q, k = 12) {
 export async function searchByImage(file, k = 12) {
   const form = new FormData()
   form.append('file', file)
-  const r = await request('POST', '/search/image', { params: { k }, form })
+  const r = await request('POST', '/search/image', { params: { k, theo_phong: 1 }, form })
   const rows = Array.isArray(r) ? r : r.ket_qua
   Object.assign(lastSearch, { kind: 'anh', rang_buoc: [], goi_y: null, noi_that: r.noi_that ?? true,
     thong_bao: r.thong_bao || null, dac_diem: r.dac_diem || {} })
@@ -335,7 +335,7 @@ export const trackQuizPick = spaceId => track('chon_trac_nghiem', spaceId) // st
 /* seq-2 b12/b14: similar spaces shown, and one of them opened (pageTracking asks takeSimilarPick on each space page) */
 let lastSimilar = null
 export async function getSimilar(id, k = 8) {
-  const rows = await get('/spaces/' + id + '/similar', { k })
+  const rows = await get('/spaces/' + id + '/similar', { k, theo_phong: 1 })
   if (rows.length) {
     trackEvent('xem_goi_y_tuong_tu', { space_id: Number(id) })
     lastSimilar = { src: Number(id), ids: new Set(rows.map(r => r.id)) }
