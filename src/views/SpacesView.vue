@@ -67,7 +67,7 @@
 
         <section>
           <div class="facet-bar">
-            <span class="sp-count num">{{ results.length }} không gian</span>
+            <span class="sp-count num">{{ groups.length }} dự án · {{ results.length }} ảnh</span>
             <span v-if="portfolio.source === 'loading'" class="sp-note">Đang tải…</span>
             <button v-for="c in activeChips" :key="c.fid + c.vid" class="chip"
                     aria-pressed="true" type="button" @click="toggle(c.fid, c.vid)">
@@ -76,10 +76,10 @@
             </button>
           </div>
 
-          <div v-if="results.length" class="projects-grid">
-            <SpaceTile v-for="s in shown" :key="s.id" :space="s" />
+          <div v-if="groups.length" class="projects-grid">
+            <ProjectSpaceTile v-for="g in shown" :key="g.slug" :group="g" />
           </div>
-          <div v-if="results.length > limit" class="projects-more">
+          <div v-if="groups.length > limit" class="projects-more">
             <button type="button" class="btn btn-secondary" @click="limit += PAGE">Xem thêm</button>
           </div>
 
@@ -103,7 +103,7 @@
     <div class="row g10" style="margin-top:auto; padding-top:18px">
       <button class="btn btn-secondary" type="button" style="flex:1" @click="clearAll">Bỏ hết</button>
       <button class="btn btn-primary" type="button" style="flex:1" @click="drawer = false">
-        Xem {{ results.length }} kết quả
+        Xem {{ groups.length }} dự án
       </button>
     </div>
   </aside>
@@ -119,6 +119,8 @@ import { useBrowse } from '@/composables/useBrowse'
 import { usePortfolio } from '@/composables/usePortfolio'
 import FacetPanel from '@/components/FacetPanel.vue'
 import SpaceTile from '@/components/SpaceTile.vue'
+import ProjectSpaceTile from '@/components/ProjectSpaceTile.vue'
+import { projectBySlug } from '@/data/projects'
 import SearchNote from '@/components/SearchNote.vue'
 import { searchByImage, searchSpaces, toCard } from '@/api'
 import { takePendingPhoto } from '@/lib/projectSpaces'
@@ -128,15 +130,29 @@ const route = useRoute()
 
 const portfolio = usePortfolio()
 const offline = computed(() => portfolio.source === 'demo')
-const { selected, results, counts, activeChips, toggle, clear, clearAll } = useBrowse(() => portfolio.spaces, () => portfolio.facets)
-// a dimension no published space carries yet (loại công trình, mức đầu tư before staff fill them in) filters nothing
+const { selected, results, counts, activeChips, toggle, clear, clearAll } = useBrowse(() => portfolio.spaces, () => portfolio.facets, s => s.project)
+// a dimension no published space carries yet (loại công trình before staff fill it in) filters nothing
 const locks = computed(() => portfolio.source !== 'api' ? {} : Object.fromEntries(portfolio.facets
   .filter(f => !portfolio.spaces.some(s => s.tags[f.id]?.length))
   .map(f => [f.id, 'Chưa lọc được — chưa có không gian nào được gắn nhãn này.'])))
 const drawer = ref(false)
 
+/* Mỗi dự án là một thẻ: các ảnh khớp bộ lọc gom theo dự án, giữ thứ tự sắp xếp của ảnh đầu tiên khớp.
+   Ảnh đại diện là ảnh khớp có tên file nhỏ nhất (01 trước), như ảnh bìa của trang dự án. */
+const groups = computed(() => {
+  const by = new Map()
+  for (const s of results.value) {
+    if (!by.has(s.project)) {
+      const p = projectBySlug(s.project)
+      by.set(s.project, { slug: s.project, name: p?.name || s.projectName, loai: p?.loai, spaces: [] })
+    }
+    by.get(s.project).spaces.push(s)
+  }
+  return [...by.values()].map(g => ({ ...g, cover: [...g.spaces].sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }))[0] }))
+})
+
 const limit = ref(PAGE)
-const shown = computed(() => results.value.slice(0, limit.value))
+const shown = computed(() => groups.value.slice(0, limit.value))
 watch(() => activeChips.value.length, () => { limit.value = PAGE })
 
 /* Tìm bằng mô tả */

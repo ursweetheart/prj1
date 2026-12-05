@@ -12,7 +12,7 @@ from datetime import timedelta
 
 from psycopg.rows import tuple_row
 
-DIMS = ("phong_cach", "loai_cong_trinh", "muc_dau_tu")
+DIMS = ("phong_cach", "loai_cong_trinh")  # no filter by investment level: the site never shows money
 TYPE_TO_BUILDING = {"chung-cu": "can_ho", "villa": "biet_thu", "nha-pho": "nha_pho", "van-phong": "van_phong",
                     "fnb": "thuong_mai", "lounge": "thuong_mai", "spa": "thuong_mai", "khach-san": "thuong_mai"}
 SORTS = ("moi_nhat", "dien_tich", "xem_nhieu")

@@ -42,17 +42,16 @@
 </template>
 
 <script setup>
-/* seq-10 / BFD 1.1-1.2 (search-explanations): filter published projects by style, building type, investment level and
+/* seq-10 / BFD 1.1-1.2 (search-explanations): filter published projects by style, building type and
  * area, with counts per value, a loosening suggestion and sorting. Emits 'results' ({tong, du_an, ...}) for the page
  * that shows the projects. Not placed on any page yet: /du-an belongs to its owner, who decides where it goes. */
 import { reactive, ref, watch } from 'vue'
 import { filterProjects } from '@/api'
 
 const emit = defineEmits(['results'])
-const DIMS = [{ id: 'phong_cach', label: 'Phong cách' }, { id: 'loai_cong_trinh', label: 'Loại công trình' },
-  { id: 'muc_dau_tu', label: 'Mức đầu tư' }]
+const DIMS = [{ id: 'phong_cach', label: 'Phong cách' }, { id: 'loai_cong_trinh', label: 'Loại công trình' }]
 const uid = 'pf-' + Math.random().toString(36).slice(2, 8)
-const sel = reactive({ phong_cach: [], loai_cong_trinh: [], muc_dau_tu: [] })
+const sel = reactive({ phong_cach: [], loai_cong_trinh: [] })
 const from = ref(''), to = ref(''), sort = ref('moi_nhat')
 const data = ref(null), loading = ref(false), error = ref('')
 

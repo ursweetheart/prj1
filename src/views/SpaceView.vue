@@ -5,10 +5,9 @@
 
     <template v-else>
       <nav class="sv-top" aria-label="Trong dự án">
-        <router-link v-if="project" class="pv-nav-link glow-hover" :to="projectPhotoHref(space.relative_path)">
-          <span aria-hidden="true">←</span> {{ project.name }}<span v-if="photoNo" class="sv-dim"> · ảnh {{ photoNo }}</span>
+        <router-link class="pv-nav-link glow-hover" :to="'/khong-gian/du-an/' + slugOf(space.relative_path)">
+          <span aria-hidden="true">←</span> {{ title }}<span v-if="photoNo" class="sv-dim"> · ảnh {{ photoNo }}</span>
         </router-link>
-        <router-link v-else class="pv-nav-link glow-hover" to="/khong-gian"><span aria-hidden="true">←</span> Không gian</router-link>
         <div class="sv-actions">
           <SaveHeart :space-id="space.id" labelled />
         <div v-if="siblings.length > 1" class="sv-step">
@@ -86,7 +85,7 @@ import { projectBySlug } from '@/data/projects'
 import { STAFF, getSimilar, getSpace, hasRole, hotspotsOf, imageUrl, itemSpaces as fetchItemSpaces, spaceLabel, toCard,
   trackEvent, trackView } from '@/api'
 import { slug } from '@/lib/slug'
-import { fileOf, loadProjectSpaces, projectPhotoHref, slugOf } from '@/lib/projectSpaces'
+import { fileOf, loadProjectSpaces, slugOf } from '@/lib/projectSpaces'
 import HotspotImage from '@/components/HotspotImage.vue'
 import SaveHeart from '@/components/SaveHeart.vue'
 import PaletteRow from '@/components/PaletteRow.vue'

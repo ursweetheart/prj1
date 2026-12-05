@@ -6,7 +6,7 @@
     {"ma_dinh_danh": "loai_cong_trinh", "ten": "Loại công trình", "bat_buoc": false, "cho_phep_nhieu_gia_tri": false, "hien_thi_cho_khach": true, "thu_tu": 3},
     {"ma_dinh_danh": "tong_mau", "ten": "Tông màu", "bat_buoc": false, "cho_phep_nhieu_gia_tri": true, "hien_thi_cho_khach": true, "thu_tu": 4},
     {"ma_dinh_danh": "vat_lieu", "ten": "Vật liệu", "bat_buoc": false, "cho_phep_nhieu_gia_tri": true, "hien_thi_cho_khach": true, "thu_tu": 5},
-    {"ma_dinh_danh": "muc_dau_tu", "ten": "Mức đầu tư", "bat_buoc": false, "cho_phep_nhieu_gia_tri": false, "hien_thi_cho_khach": true, "thu_tu": 6}
+    {"ma_dinh_danh": "muc_dau_tu", "ten": "Mức đầu tư", "bat_buoc": false, "cho_phep_nhieu_gia_tri": false, "hien_thi_cho_khach": false, "thu_tu": 6}
   ],
   "gia_tri": [
     {"chieu": "khong_gian", "ma_dinh_danh": "phong_khach", "ten": "Phòng khách", "tu_dong_nghia": ["phong khach"]},

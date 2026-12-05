@@ -8,6 +8,9 @@ import { reactive } from 'vue'
 import { FACETS, SPACES } from '@/data'
 import { getTaxonomy, listPublished, toCard, toFacet } from '@/api'
 
+// không có lọc theo tiền (mức đầu tư): web là catalog, không báo giá
+const HIDDEN = new Set(['muc_dau_tu'])
+
 const state = reactive({ spaces: [], facets: [], source: 'loading' }) // source: loading | api | demo
 let loading = null
 
@@ -15,7 +18,7 @@ export function usePortfolio() {
   loading ??= Promise.all([listPublished(), getTaxonomy()])
     .then(([rows, dims]) => {
       state.spaces = rows.map(toCard)
-      state.facets = dims.filter(d => d.hien_thi_cho_khach).map(toFacet)
+      state.facets = dims.filter(d => d.hien_thi_cho_khach && !HIDDEN.has(d.ma_dinh_danh)).map(toFacet)
       state.source = 'api'
     })
     .catch(() => { state.spaces = SPACES; state.facets = FACETS; state.source = 'demo' })
