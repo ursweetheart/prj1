@@ -6,6 +6,7 @@ Maintains sequential memory cleanup to respect 4GB GPU boundary.
 """
 
 import os
+import threading
 from pathlib import Path
 import time
 from typing import List, Optional
@@ -29,6 +30,7 @@ class SpaceImageProcessor:
         self.detector = FurnitureDetector(model_name=model_yolo, device=device)
         self.embedder = VisionEmbedder(model_name=clip_model, device=device)
         self.classifier = MultimodalClassifier()
+        self._models = threading.Lock()  # YOLO/SigLIP are not thread-safe; only the Gemini call runs in parallel
 
     def process_image(self, image_path: str | Path, base_dir: Optional[Path] = None) -> SpaceRecord:
         path_obj = Path(image_path).resolve()
@@ -44,14 +46,15 @@ class SpaceImageProcessor:
         else:
             rel_path = f"{subfolder}/{path_obj.name}"
 
-        # 1A. Color Analysis (CPU)
-        color_res = self.color_engine(path_obj, k=5)
+        with self._models:
+            # 1A. Color Analysis (CPU)
+            color_res = self.color_engine(path_obj, k=5)
 
-        # 1B. Furniture Detection (GPU/CPU)
-        furniture_res = self.detector.detect(path_obj)
+            # 1B. Furniture Detection (GPU/CPU)
+            furniture_res = self.detector.detect(path_obj)
 
-        # 1C. Vision Embedding (GPU/CPU)
-        embedding_vec = self.embedder.embed_image(path_obj)
+            # 1C. Vision Embedding (GPU/CPU)
+            embedding_vec = self.embedder.embed_image(path_obj)
 
         # Stage 2. Multimodal Classification & SEO
         classification = self.classifier.classify(

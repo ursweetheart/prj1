@@ -170,7 +170,7 @@ class MultimodalClassifier:
         import io
 
         with Image.open(image_path) as img:
-            if img.mode in ("RGBA", "P"):
+            if img.mode != "RGB":  # RGBA, palette, grayscale: models expect 3-channel JPEG
                 img = img.convert("RGB")
             w, h = img.size
             if max(w, h) > max_dimension:
