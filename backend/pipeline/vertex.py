@@ -11,8 +11,10 @@ from pathlib import Path
 
 import requests
 
-LOCATION = os.getenv("VERTEX_LOCATION", "asia-southeast1")
-GEN_MODEL = os.getenv("VERTEX_GEN_MODEL", "gemini-2.5-flash")
+LOCATION = os.getenv("VERTEX_LOCATION", "asia-southeast1")  # embeddings
+# Gemini 2.5 is closed to new projects; 3 Flash is served only from the global endpoint
+GEN_MODEL = os.getenv("VERTEX_GEN_MODEL", "gemini-3-flash-preview")
+GEN_LOCATION = os.getenv("VERTEX_GEN_LOCATION", "global")
 EMBED_MODEL = os.getenv("VERTEX_EMBED_MODEL", "text-multilingual-embedding-002")
 EMBED_DIM = 768
 _creds = None
@@ -42,11 +44,14 @@ def _auth():
     return _creds
 
 
+def endpoint(project: str, loc: str, model: str, method: str) -> str:
+    host = "aiplatform.googleapis.com" if loc == "global" else f"{loc}-aiplatform.googleapis.com"
+    return f"https://{host}/v1/projects/{project}/locations/{loc}/publishers/google/models/{model}:{method}"
+
+
 def _post(model: str, method: str, body: dict, timeout: int = 120, location: str = None) -> dict:
     c = _auth()
-    loc = location or LOCATION
-    url = (f"https://{loc}-aiplatform.googleapis.com/v1/projects/{c.project_id}/locations/{loc}"
-           f"/publishers/google/models/{model}:{method}")
+    url = endpoint(c.project_id, location or LOCATION, model, method)
     for attempt in range(1, 4):
         try:
             r = requests.post(url, headers={"Authorization": f"Bearer {c.token}"}, json=body, timeout=timeout)
@@ -68,7 +73,7 @@ def generate(parts: list, temperature: float = 0.2, as_json: bool = True):
     if as_json:
         cfg["response_mime_type"] = "application/json"
     data = _post(GEN_MODEL, "generateContent",
-                 {"contents": [{"role": "user", "parts": parts}], "generationConfig": cfg})
+                 {"contents": [{"role": "user", "parts": parts}], "generationConfig": cfg}, location=GEN_LOCATION)
     text = data["candidates"][0]["content"]["parts"][0]["text"]
     return (parse_json(text) if as_json else text), data.get("usageMetadata", {})
 

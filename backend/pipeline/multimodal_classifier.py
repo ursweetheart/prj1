@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 from typing import Optional
-from pipeline import taxonomy
+from pipeline import taxonomy, vertex
 from pipeline.hotspots import CATEGORIES, MAX_ITEMS
 from pipeline.color_extractor import ColorAnalysisResult
 from pipeline.schemas import (
@@ -106,8 +106,8 @@ class MultimodalClassifier:
         self,
         api_key: Optional[str] = None,
         sa_key_path: Optional[str | Path] = None,
-        location: str = "asia-southeast1",
-        model: str = "gemini-2.5-flash",
+        location: str = vertex.GEN_LOCATION,
+        model: str = vertex.GEN_MODEL,
     ):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         
@@ -195,7 +195,7 @@ class MultimodalClassifier:
         b64_img, mime_type = self._prepare_image_payload(image_path)
 
         prompt = build_evidence_prompt(color_res, furniture_res, folder_context)
-        url = f"https://{self.location}-aiplatform.googleapis.com/v1/projects/{creds.project_id}/locations/{self.location}/publishers/google/models/{self.model}:generateContent"
+        url = vertex.endpoint(creds.project_id, self.location, self.model, "generateContent")
 
         headers = {
             "Authorization": f"Bearer {creds.token}",

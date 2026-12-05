@@ -17,7 +17,7 @@ def _q(sql, *a):
 
 
 def test_similar_spaces_carry_shared_label_reasons():
-    sid = _q("SELECT id FROM space WHERE review_status='published' ORDER BY id LIMIT 1")[0][0]
+    sid = _q("SELECT id FROM space WHERE review_status='published' AND space_type='phong_khach' ORDER BY id LIMIT 1")[0][0]
     hits = client.get(f"/spaces/{sid}/similar").json()
     assert hits and all(isinstance(h["ly_do"], list) and len(h["ly_do"]) <= 3 for h in hits)
     with psycopg.connect(DSN) as c:

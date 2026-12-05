@@ -140,7 +140,8 @@ from pipeline.assistant import small_talk  # noqa: E402
 
 @pytest.mark.parametrize("msg,kind", [
     ("xin chào", "chao"), ("Xin chào shop!", "chao"), ("hello", "chao"), ("Hi ad", "chao"), ("chào bạn ạ", "chao"),
-    ("alo", "chao"), ("Good morning D3 Studio", "chao"),
+    ("alo", "chao"), ("Good morning D3 Studio", "chao"), ("hi there", "chao"), ("hế lô", "chao"), ("helloo", "chao"),
+    ("thank you so much", "cam_on"),
     ("cảm ơn", "cam_on"), ("Cảm ơn bạn nhiều nhé!", "cam_on"), ("thanks", "cam_on"), ("thank you", "cam_on"),
     ("chào, cảm ơn nhé", "cam_on"),
     ("tạm biệt", "tam_biet"), ("bye", "tam_biet"), ("Hẹn gặp lại!", "tam_biet"),

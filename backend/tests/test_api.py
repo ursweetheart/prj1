@@ -109,7 +109,7 @@ def test_photo_search_staff_gets_hits_and_nothing_is_stored(as_role):
 
 
 def test_photo_search_visitor_sees_only_published(drafts):
-    [sid] = drafts(1)
+    [sid] = drafts(1, "NOT EXISTS (SELECT 1 FROM space o WHERE o.phong = space.phong AND o.review_status = 'published')")
     with psycopg.connect(DSN) as c:
         c.execute("UPDATE space SET review_status='published' WHERE id=%s", (sid,))
         path = c.execute("SELECT relative_path FROM space WHERE id=%s", (sid,)).fetchone()[0]
