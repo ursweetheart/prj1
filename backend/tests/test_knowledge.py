@@ -60,7 +60,9 @@ def test_load_marks_ai_drafts_and_keeps_status(tmp_path):
 
 def test_live_sample_and_drafts_loaded():
     counts = dict(_q("SELECT trang_thai, count(*) FROM kb_chunk WHERE title NOT LIKE 'test_kn%%' GROUP BY 1"))
-    assert counts.get("dang_dung", 0) >= 11 and counts.get("cho_duyet", 0) >= 8
+    assert counts.get("dang_dung", 0) >= 11 and counts.get("cho_duyet", 0) >= 1  # staff may delete or approve drafts
+    marked = _q("SELECT trang_thai FROM kb_chunk WHERE content LIKE %s", assistant.AI_MARK + "%")
+    assert marked and all(s != "dang_dung" for (s,) in marked)  # an unapproved AI draft never answers visitors
     assert _q("SELECT count(*) FROM kb_chunk WHERE cum_tu_khop = title AND title NOT LIKE 'test_kn%%'")[0][0] == 0
 
 

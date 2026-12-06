@@ -67,6 +67,8 @@ def test_photo_search_rejects_a_non_interior_photo():
 
 
 def test_photo_search_filters_space_type():
-    img = Image.open("../public/img/pic3.jpg").convert("RGB")
+    with psycopg.connect(DSN) as c:  # a photo from the ingested folder, so the test also runs in the backend container
+        path, = c.execute("SELECT relative_path FROM space WHERE space_type='phong_khach' ORDER BY id DESC LIMIT 1").fetchone()
+    img = Image.open("image_d3/" + path).convert("RGB")
     res = by_image(_photo(img), "phong_khach", k=12)
     assert res and all(r[1] == "phong_khach" for r in res)

@@ -126,7 +126,7 @@ def test_taken_down_photo_leaves_every_public_place(photos, as_role):
         shared_ids = {x.get("space_id", x.get("id")) for x in shared.get("items", shared.get("anh", []))}
         return {
             "space_page": client.get(f"/spaces/{sid}").status_code == 200,
-            "list": sid in ids(client.get("/spaces", params={"limit": 200}).json()),
+            "list": sid in ids(client.get("/spaces", params={"ids": str(sid)}).json()),
             "similar": sid in ids(client.get(f"/spaces/{src_id}/similar", params={"k": 24}).json()),
             "project": sid in ids(client.get(f"/projects/{folder}/spaces").json()),
             "item": sid in ids(client.get(f"/items/{it['id']}/spaces").json()["spaces"]),
