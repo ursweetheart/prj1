@@ -1,0 +1,101 @@
+% PHỤ LỤC
+\muclon{PHỤ LỤC}
+
+% Hình trong phụ lục đánh số theo phụ lục: Hình A.1, B.1...
+\newcounter{phuluc}
+\renewcommand\thefigure{\Alph{phuluc}.\arabic{figure}}
+\renewcommand\thetable{\Alph{phuluc}.\arabic{table}}
+\newcommand\phuluc[1]{\stepcounter{phuluc}\setcounter{figure}{0}\setcounter{table}{0}%
+  \addtocontents{lof}{\protect\addvspace{6pt}}\mucnho{Phụ lục \Alph{phuluc}. #1}}
+
+\phuluc{Các biểu đồ hoạt động}
+
+\hinh[0.72\linewidth]{act-3-xu-huong.png}{Biểu đồ hoạt động thu thập và phân tích xu hướng (AD-03)}{fig:act3}
+\hinh[0.8\linewidth]{act-5-tim-anh.png}{Biểu đồ hoạt động tìm không gian bằng ảnh tải lên (AD-05)}{fig:act5}
+\hinh[0.6\linewidth]{act-7-dong-y.png}{Biểu đồ hoạt động đồng ý thu thập dữ liệu (AD-06)}{fig:act7}
+\hinh[0.72\linewidth]{act-8-bo-suu-tap.png}{Biểu đồ hoạt động lưu ảnh và gửi bộ sưu tập làm brief (AD-07)}{fig:act8}
+
+\clearpage
+\phuluc{Phân rã Use Case và biểu đồ lớp các phân hệ}
+
+\hinh[0.85\linewidth]{uc-2-kts.png}{Biểu đồ use case kiến trúc sư và KTS trưởng}{fig:uc2}
+\hinh[0.9\linewidth]{uc-5-quan-tri.png}{Biểu đồ use case quản trị hệ thống}{fig:uc5}
+\hinh[0.42\linewidth]{class-3-khach-hang.png}{Biểu đồ lớp gói Khách hàng và bán hàng}{fig:class3}
+\hinh{class-6-day-du.png}{Biểu đồ lớp đầy đủ thuộc tính}{fig:class6}
+
+\clearpage
+\phuluc{Các biểu đồ tuần tự}
+
+\hinh[0.85\linewidth]{seq-02-tuong-tu.png}{Biểu đồ tuần tự tìm không gian tương tự (SQ-02)}{fig:sq2}
+\hinh[0.95\linewidth]{seq-04-hanh-vi.png}{Biểu đồ tuần tự ghi nhận hành vi (SQ-04)}{fig:sq4}
+\hinh[0.95\linewidth]{seq-05-lien-he.png}{Biểu đồ tuần tự gửi biểu mẫu liên hệ (SQ-05)}{fig:sq5}
+\hinh[0.85\linewidth]{seq-07-brief.png}{Biểu đồ tuần tự gửi bộ sưu tập làm brief (SQ-07)}{fig:sq7}
+\hinh[0.8\linewidth]{seq-10-loc.png}{Biểu đồ tuần tự lọc portfolio và xem chi tiết (SQ-09)}{fig:sq9}
+\hinh[0.95\linewidth]{seq-11-mo-ta.png}{Biểu đồ tuần tự tìm bằng mô tả tự nhiên (SQ-10)}{fig:sq10}
+\hinh[0.8\linewidth]{seq-12-trac-nghiem.png}{Biểu đồ tuần tự trắc nghiệm phong cách (SQ-11)}{fig:sq11}
+\hinh[0.8\linewidth]{seq-13-luu-anh.png}{Biểu đồ tuần tự lưu ảnh và đăng ký giữ bộ sưu tập (SQ-12)}{fig:sq12}
+\hinh[0.8\linewidth]{seq-14-hotspot.png}{Biểu đồ tuần tự gắn hotspot món đồ (SQ-13)}{fig:sq13}
+\hinh[0.8\linewidth]{seq-15-taxonomy.png}{Biểu đồ tuần tự quản lý taxonomy và gộp giá trị (SQ-14)}{fig:sq14}
+\hinh[0.8\linewidth]{seq-16-tri-thuc.png}{Biểu đồ tuần tự quản lý tri thức trợ lý (SQ-15)}{fig:sq15}
+\hinh[0.95\linewidth]{seq-18-bao-cao.png}{Biểu đồ tuần tự báo cáo định kỳ và bảng điều khiển (SQ-16)}{fig:sq16}
+\hinh[0.85\linewidth]{seq-19-tai-khoan.png}{Biểu đồ tuần tự quản lý tài khoản và phân quyền (SQ-17)}{fig:sq17}
+
+\clearpage
+\phuluc{Biểu đồ luồng dữ liệu mức dưới đỉnh}
+
+\hinhngang{dfd-2-1-kham-pha.png}{Biểu đồ luồng dữ liệu mức dưới đỉnh của tiến trình 1.0 Khám phá và tìm kiếm portfolio}{fig:dfd21}
+\hinhngang{dfd-2-2-tuong-tac.png}{Biểu đồ luồng dữ liệu mức dưới đỉnh của tiến trình 2.0 Tương tác cá nhân và tư vấn}{fig:dfd22}
+\hinhngang{dfd-2-3-noi-dung.png}{Biểu đồ luồng dữ liệu mức dưới đỉnh của tiến trình 3.0 Quản trị nội dung và xuất bản}{fig:dfd23}
+\hinhngang{dfd-2-4-khach-tiem-nang.png}{Biểu đồ luồng dữ liệu mức dưới đỉnh của tiến trình 4.0 Tiếp nhận khách tiềm năng}{fig:dfd24}
+\hinhngang{dfd-2-5-xu-huong.png}{Biểu đồ luồng dữ liệu mức dưới đỉnh của tiến trình 5.0 Phân tích hành vi và xu hướng}{fig:dfd25}
+
+\clearpage
+\phuluc{Hướng dẫn cài đặt và chạy demo}
+
+\tieumuc{a) Yêu cầu}
+
+Máy có Docker và Docker Compose; kết nối Internet cho lần chạy đầu (tải ảnh Docker và trọng số mô hình, khoảng 1,5 GB); khóa service account Google Cloud có quyền gọi Vertex AI (tệp \code{sa-key.json}); tùy chọn: thông tin ứng dụng OAuth của Google và Facebook.
+
+\tieumuc{b) Cấu hình}
+
+\begin{enumerate}
+\item Sao chép \code{backend/.env.example} thành \code{backend/.env}, điền các biến: \code{D3\_JWT\_SECRET} (khóa ký JWT riêng), \code{GOOGLE\_CLIENT\_ID}/\code{GOOGLE\_CLIENT\_SECRET}, \code{FACEBOOK\_APP\_ID}/\code{FACEBOOK\_APP\_SECRET} (đường dẫn gọi lại: \code{<backend>\codesl auth\codesl google\codesl callback} và \code{<backend>\codesl auth\codesl facebook\codesl callback}), \code{GEMINI\_API\_KEY} nếu dùng.
+\item Đặt tệp \code{sa-key.json} vào thư mục \code{backend/}. Không đưa \code{.env} và \code{sa-key.json} lên kho mã.
+\item (Tùy chọn) Chép sẵn thư mục \code{backend/models/} để khỏi tải lại trọng số YOLO và SigLIP2.
+\end{enumerate}
+
+\tieumuc{c) Khởi chạy}
+
+\begin{footnotesize}
+\begin{verbatim}
+# ở thư mục gốc của kho mã
+docker compose up -d --build     # http://localhost:8080/prj1/
+
+# nạp ảnh các dự án (ở trạng thái Nháp) và kho tri thức trợ lý
+docker compose exec backend python ingest_projects.py
+docker compose exec backend python -m pipeline.assistant kb/sample.json
+
+# cấp quyền quản trị cho tài khoản vừa đăng ký trên web
+docker compose exec backend python set_role.py <email> admin
+\end{verbatim}
+\end{footnotesize}
+
+\tieumuc{d) Chạy demo}
+
+\begin{enumerate}
+\item Mở \code{http://localhost:8080/prj1/}, đăng ký một tài khoản rồi cấp quyền admin như trên; tại \code{/quan-tri/tai-khoan} tạo thêm các tài khoản architect, lead\_architect, content, sales.
+\item Với vai trò kiến trúc sư: vào \code{/quan-tri}, xem nhãn AI gợi ý, sửa nếu cần, chuyển ảnh sang Chờ biên tập; với NV nội dung: biên tập rồi chuyển sang Chờ duyệt; với KTS trưởng: duyệt, xác nhận quyền công bố, xuất bản.
+\item Với vai trò khách (cửa sổ ẩn danh): xem dự án, lọc và tìm ở \code{/khong-gian}, tìm bằng ảnh, làm trắc nghiệm, lưu ảnh, gửi bộ sưu tập làm brief, hỏi trợ lý.
+\item Với vai trò kinh doanh: xem khách tiềm năng ở \code{/khach-hang} và bảng xu hướng ở \code{/quan-tri/xu-huong}.
+\end{enumerate}
+
+\tieumuc{e) Chạy giao diện riêng và kiểm thử}
+
+\begin{footnotesize}
+\begin{verbatim}
+npm ci
+npm run dev        # http://localhost:5173/prj1/
+npm test           # Vitest
+docker compose exec backend python -m pytest   # cần CSDL
+\end{verbatim}
+\end{footnotesize}

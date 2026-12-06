@@ -713,7 +713,7 @@ code   { font-family: var(--font-mono); font-size: 0.94em }
           backdrop-filter: blur(6px); color: var(--surface-warm) }
 .ba-tag.l { left: 12px } .ba-tag.r { right: 12px }
 
-/* ─── Điểm nóng trên ảnh (M7) ─────────────────────────────────────── */
+/* ─── Hotspot trên ảnh (M7) ─────────────────────────────────────── */
 .hs-wrap { position: relative }
 .hs {
   position: absolute; width: 30px; height: 30px; transform: translate(-50%, -50%);

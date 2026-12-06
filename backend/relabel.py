@@ -20,6 +20,7 @@ from psycopg.types.json import Jsonb
 from pipeline.color_extractor import ColorAnalysisResult
 from pipeline.multimodal_classifier import MultimodalClassifier
 from pipeline.schemas import FurnitureDetectionResult
+from pipeline import materials
 from pipeline.store import DSN
 
 IMG_DIR = Path("image_d3")
@@ -78,7 +79,7 @@ def main():
                 conn.execute("UPDATE space SET space_type=%s, design_style=%s, style_confidence=%s, materials=%s, "
                              "caption=%s, alt_text=%s, space_type_ai=%s, design_style_ai=%s, space_type_confidence=%s "
                              "WHERE id=%s AND review_status='draft'",  # the AI's proposal is refreshed with the labels
-                             (res.space_type, res.design_style, res.design_style_confidence, res.materials,
+                             (res.space_type, res.design_style, res.design_style_confidence, materials.normalize(res.materials, conn),
                               res.seo_metadata.caption, res.seo_metadata.alt_text, res.space_type, res.design_style,
                               res.space_type_confidence, row[0]))
                 if old != new:

@@ -274,7 +274,7 @@
       </div>`
   };
 
-  /* ─── Ảnh có điểm nóng (M7) ──────────────────────────────────────── */
+  /* ─── Ảnh có hotspot (M7) ──────────────────────────────────────── */
   const HotspotImage = {
     props: { space: Object },
     setup() {

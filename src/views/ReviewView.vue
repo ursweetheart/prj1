@@ -85,7 +85,7 @@
       <ul class="stack" style="margin-top:12px;gap:14px;list-style:none;padding:0">
         <li v-for="r in g.rows" :key="r.id" class="form-ok" style="gap:16px;flex-wrap:wrap;align-items:flex-start">
           <input v-if="canSelect" type="checkbox" :checked="selected.has(r.id)" @change="toggle(r.id)" :aria-label="'Chọn ' + r.relative_path">
-          <button type="button" class="thumb" :aria-label="'Sửa điểm nóng của ' + r.relative_path" :disabled="!nhan" @click="openHotspots(r)">
+          <button type="button" class="thumb" :aria-label="'Sửa hotspot của ' + r.relative_path" :disabled="!nhan" @click="openHotspots(r)">
             <img :srcset="imageSrcset(r) || null" sizes="200px" :src="imageUrl(r.relative_path)" :alt="r.alt_text" loading="lazy">
           </button>
           <div class="stack" style="flex:1;min-width:260px;gap:10px">
@@ -97,13 +97,20 @@
               {{ r.ly_do_duyet.ly_do }}
             </p>
             <div v-if="isStaff" class="row g10" style="flex-wrap:wrap">
-              <TagInput v-for="t in (nhan ? TYPED : [])" :key="t.dim" v-model="r[t.col]" :values="tagValues[t.dim]" :id="t.dim + r.id"
-                        :label="t.label + ' ' + r.id" :busy="!!suggesting[r.id + t.dim]" @suggest="suggest(r, t, $event)" />
-              <select v-for="d in humanDims" :key="d.id" class="txt" :value="(r.tags[d.id] || [''])[0]" :aria-label="d.label + ' ' + r.id"
-                      @change="tagOne(r, d.id, $event.target.value)">
-                <option value="">{{ d.label }}…</option>
-                <option v-for="o in d.options" :key="o.id" :value="o.id">{{ o.label }}</option>
-              </select>
+              <!-- a visible name over each box: once filled, the placeholder no longer says which box it is -->
+              <div v-for="t in (nhan ? TYPED : [])" :key="t.dim" class="rv-f">
+                <label :for="t.dim + r.id">{{ t.label }}</label>
+                <TagInput v-model="r[t.col]" :values="tagValues[t.dim]" :id="t.dim + r.id"
+                          :label="t.label + ' ' + r.id" :busy="!!suggesting[r.id + t.dim]" @suggest="suggest(r, t, $event)" />
+              </div>
+              <div v-for="d in humanDims" :key="d.id" class="rv-f">
+                <label :for="'dim' + d.id + '-' + r.id">{{ d.label }}</label>
+                <select :id="'dim' + d.id + '-' + r.id" class="txt" :value="(r.tags[d.id] || [''])[0]"
+                        @change="tagOne(r, d.id, $event.target.value)">
+                  <option value="">{{ d.label }}…</option>
+                  <option v-for="o in d.options" :key="o.id" :value="o.id">{{ o.label }}</option>
+                </select>
+              </div>
             </div>
             <!-- seq-1 b17: what the AI proposed, with its confidence; under 70% it says so in words, not colour alone -->
             <p v-if="nhan && TYPED.some(t => r[t.ai])" class="small rv-ai">
@@ -153,6 +160,7 @@
                 <button v-if="status === 'approved' || status === 'cleared'" class="btn btn-ghost" type="button"
                         @click="ask('keep_internal', [r.id], $event)">Lưu nội bộ</button>
                 <button v-if="status === 'noi_bo'" class="btn btn-secondary" type="button" @click="ask('reopen', [r.id], $event)">Mở lại</button>
+                <button v-if="status === 'noi_bo'" class="btn rv-discard" type="button" @click="ask('discard', [r.id], $event)">Loại bỏ</button>
                 <button v-if="status === 'published'" class="btn btn-ghost" type="button" @click="ask('unpublish', [r.id], $event)">Gỡ khỏi website</button>
               </template>
               <template v-if="isStaff">
@@ -253,7 +261,7 @@ const canAdvance = computed(() => status.value in NEXT_STATUS && (status.value =
 const nhan = computed(() => mayEdit(status.value, 'nhan'))
 const chu = computed(() => mayEdit(status.value, 'chu'))
 const STAGE_HINT = {
-  draft: 'KTS kiểm tra nhãn, vật liệu, điểm nóng và viết mô tả đầu tiên.',
+  draft: 'KTS kiểm tra nhãn, vật liệu, hotspot và viết mô tả đầu tiên.',
   editing: 'NV nội dung cùng KTS hoàn thiện mô tả và alt text.',
   in_review: 'KTS trưởng duyệt; sửa nhãn nếu sai, NV nội dung chỉnh câu chữ.',
   approved: 'Chỉ xác nhận quyền công bố. Muốn sửa nội dung thì trả về nháp.',
@@ -382,7 +390,7 @@ const moved = ref('')
 const REASON_VI = { tra_ve: 'Bị trả về', noi_bo: 'Lưu nội bộ', mo_lai: 'Mở lại', go_xuong: 'Đã gỡ khỏi website',
   go_noi_bo: 'Gỡ khỏi website, lưu nội bộ', loai_bo: 'Đã loại bỏ', khoi_phuc: 'Khôi phục' }
 const ACTION_VI = { return: 'Trả về nháp', keep_internal: 'Lưu nội bộ, không xuất bản', reopen: 'Mở lại về nháp',
-  unpublish: 'Gỡ khỏi website', discard: 'Loại bỏ ảnh tải nhầm', restore: 'Khôi phục về nháp' }
+  unpublish: 'Gỡ khỏi website', discard: 'Loại bỏ ảnh (không xoá, khôi phục được)', restore: 'Khôi phục về nháp' }
 const CALL = { return: returnSpaces, keep_internal: keepInternal, reopen: reopenSpaces,
   unpublish: (ids, reason) => unpublishSpaces(ids, reason, dlg.internal), discard: discardSpaces, restore: restoreSpaces }
 const when = t => (t ? new Date(t).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '')
@@ -462,6 +470,10 @@ getTaxonomy()
 .rv-offer .small { flex-basis: 100%; color: var(--dim) }
 .rv-wait { margin: 0; color: var(--warn) }
 .rv-hint { margin: 14px 0 0; color: var(--dim) }
+.rv-f { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; min-width: 0; align-self: flex-start }
+.rv-f > .ti { flex: none }  /* TagInput grows along the row; in this column that would be height */
+.rv-f > label { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint) }
+.rv-f:focus-within > label { color: var(--ink-2) }
 .rv-ai { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--dim) }
 .rv-unsure { margin-left: 6px; color: var(--warn); font-weight: 600 }
 .rv-warn { margin: 0; color: var(--danger) }

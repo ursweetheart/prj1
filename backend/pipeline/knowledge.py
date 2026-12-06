@@ -135,7 +135,7 @@ def update(conn, user, entry_id, kind=None, title=None, cum_tu_khop=None, conten
         return before
     if "title" in changed:
         if before["lien_ket"]:
-            raise Conflict("Điểm nóng đang liên kết tới mục này, không đổi tên được (vẫn sửa được nội dung).")
+            raise Conflict("Hotspot đang liên kết tới mục này, không đổi tên được (vẫn sửa được nội dung).")
         if conn.execute("SELECT 1 FROM kb_chunk WHERE title = %s AND id <> %s", (changed["title"], entry_id)).fetchone():
             raise Conflict("title already exists")
     sets = dict(changed)
@@ -182,7 +182,7 @@ def set_status(conn, user, entry_id, to: str) -> dict:
 def delete(conn, user, entry_id) -> None:
     before = get(conn, entry_id)
     if before["lien_ket"]:
-        raise Conflict("Điểm nóng đang liên kết tới mục này, không xoá được.")
+        raise Conflict("Hotspot đang liên kết tới mục này, không xoá được.")
     conn.execute("DELETE FROM kb_chunk WHERE id = %s", (entry_id,))
     _log(conn, user, entry_id, "xoa", {k: before[k] for k in ("kind", "title", "content", "trang_thai")}, None)
 

@@ -24,6 +24,17 @@ def _always_working_hours(monkeypatch):
     monkeypatch.setenv("D3_GIO_LAM_VIEC", "T2-CN 00:00-23:59")
 
 
+@pytest.fixture(autouse=True)
+def _drop_test_gaps():
+    """A test that chats must not leave unanswered questions in the staff list (assistant-off-topic-guard: a leaked test
+    question was once turned into a live knowledge entry). Rows logged while the test ran are removed."""
+    with psycopg.connect(DSN) as c:
+        last = c.execute("SELECT coalesce(max(id), 0) FROM khoang_trong_tri_thuc").fetchone()[0]
+    yield
+    with psycopg.connect(DSN) as c:
+        c.execute("DELETE FROM khoang_trong_tri_thuc WHERE id > %s", (last,))
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _drop_test_conversations():
     """Every POST /chat now stores a conversation (chat-history). Tests that chat without cleaning up would leave them

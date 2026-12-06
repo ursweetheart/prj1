@@ -1,0 +1,384 @@
+% CHƯƠNG 2: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+\chuong{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
+
+\section{Phân tích yêu cầu}
+
+\subsection{Xác định các tác nhân}
+
+Từ kết quả khảo sát, hệ thống có bảy tác nhân con người và hai tác nhân hệ thống. Mỗi tác nhân con người (trừ khách tham quan) gắn với một vai trò tài khoản; quyền truy cập được kiểm tra hai lớp: bộ định tuyến phía giao diện ẩn các trang không thuộc vai trò, và mọi endpoint phía máy chủ kiểm tra lại vai trò trong JWT.
+
+{\bangnho
+\begin{longtable}{|L{2.6cm}|L{2.4cm}|L{6cm}|L{3.4cm}|}
+\caption{Các tác nhân của hệ thống}\label{tab:tac-nhan}\\
+\tbhead{\textbf{Tác nhân} & \textbf{Vai trò tài khoản} & \textbf{Chức năng chính} & \textbf{Phạm vi dữ liệu}}
+Khách tham quan & (không cần) & Xem dự án, không gian; lọc, tìm bằng mô tả, bằng ảnh; trắc nghiệm phong cách; hỏi trợ lý; lưu ảnh tạm trên trình duyệt; gửi yêu cầu tư vấn & Chỉ ảnh và dự án đã đăng \\ \hline
+Khách đã đăng ký & \code{visitor} & Như khách tham quan, thêm bộ sưu tập lưu trên máy chủ, chia sẻ bộ sưu tập, đổi tên, đặt lại mật khẩu & Bộ sưu tập của chính mình \\ \hline
+Kiến trúc sư & \code{architect} & Tải ảnh hàng loạt, xác nhận hoặc sửa nhãn AI, gắn hotspot món đồ, chuyển ảnh từ Nháp sang Chờ biên tập; loại bỏ ảnh tải nhầm và khôi phục lại & Mọi ảnh ở trạng thái làm việc; thư viện món đồ \\ \hline
+KTS trưởng & \code{lead\_architect} & Duyệt chuyên môn, xác nhận quyền công bố, xuất bản, gỡ ảnh, lưu nội bộ; duyệt giá trị phân loại và tri thức trợ lý; xem khách tiềm năng và xu hướng & Toàn bộ nội dung; dữ liệu kinh doanh \\ \hline
+NV nội dung & \code{content} & Biên tập lời và SEO, chuyển ảnh sang Chờ duyệt; soạn tri thức trợ lý; xem lại hội thoại & Ảnh đang biên tập; kho tri thức; hội thoại \\ \hline
+Kinh doanh & \code{sales} & Xem khách tiềm năng kèm hồ sơ hành vi, bảng xu hướng, hiệu quả dự án, hội thoại; nhận báo cáo tuần & Khách tiềm năng, số liệu tổng hợp \\ \hline
+Quản trị viên & \code{admin} & Mọi quyền trên; quản lý tài khoản, gán vai trò, khóa tài khoản & Toàn bộ hệ thống \\ \hline
+Dịch vụ AI & -- & Phân loại ảnh, sinh mô tả, phát hiện đồ vật, sinh vector, soạn câu trả lời & Ảnh và văn bản được gửi tới \\ \hline
+Bộ lập lịch & -- & Báo cáo tuần, tổng hợp số liệu hằng đêm, gửi thông báo khách tiềm năng ngoài giờ, xóa hội thoại quá 90 ngày & Bảng thống kê, hội thoại \\ \hline
+\end{longtable}}
+
+Bảng~\ref{tab:raci} tóm tắt trách nhiệm của các vai trò trong từng quy trình theo ma trận RACI (R: thực hiện, A: chịu trách nhiệm phê duyệt, C: được hỏi ý kiến, I: được thông báo).
+
+{\bangnho
+\begin{longtable}{|L{5.4cm}|C{1.4cm}|C{1.5cm}|C{1.5cm}|C{1.5cm}|C{1.4cm}|}
+\caption{Ma trận RACI rút gọn theo quy trình}\label{tab:raci}\\
+\tbhead{\textbf{Quy trình} & \textbf{KTS} & \textbf{KTS trưởng} & \textbf{NV nội dung} & \textbf{Kinh doanh} & \textbf{Quản trị}}
+Tải ảnh, xác nhận nhãn AI, gắn hotspot & R & A & I & -- & -- \\ \hline
+Biên tập lời, SEO & C & A & R & -- & -- \\ \hline
+Duyệt chuyên môn, xác nhận quyền công bố, xuất bản & C & R/A & I & -- & -- \\ \hline
+Quản lý bộ từ vựng phân loại & C & R/A & -- & -- & C \\ \hline
+Quản lý tri thức trợ lý & C & A & R & -- & -- \\ \hline
+Tiếp nhận khách tiềm năng & I & I & -- & R/A & -- \\ \hline
+Theo dõi xu hướng, báo cáo tuần & I & C & I & R/A & -- \\ \hline
+Quản lý tài khoản, phân quyền & -- & C & -- & -- & R/A \\ \hline
+\end{longtable}}
+
+\subsection{Yêu cầu chức năng}
+
+Các yêu cầu chức năng được nhóm theo năm phân hệ của biểu đồ phân rã chức năng (mục~\ref{sec:bfd}) và ánh xạ sang 23 use case (Bảng~\ref{tab:fr}).
+
+{\bangnho
+\begin{longtable}{|L{3.2cm}|L{6.4cm}|L{2.4cm}|L{2.4cm}|}
+\caption{Yêu cầu chức năng theo phân hệ}\label{tab:fr}\\
+\tbhead{\textbf{Phân hệ} & \textbf{Chức năng chính} & \textbf{Tác nhân} & \textbf{Use case}}
+1. Khám phá và tìm kiếm portfolio & Lọc đa chiều, sắp xếp kết quả, xem chi tiết dự án và ảnh toàn màn hình, tìm bằng ảnh tải lên, tìm bằng mô tả tự nhiên, không gian tương tự, trắc nghiệm phong cách & Khách & UC01–UC06 \\ \hline
+2. Tương tác cá nhân và tư vấn & Lưu ảnh vào bộ sưu tập, gửi bộ sưu tập làm phiếu yêu cầu thiết kế, chia sẻ bộ sưu tập, hỏi trợ lý ảo, chuyển tiếp sang người thật, gửi yêu cầu tư vấn & Khách, Kinh doanh & UC07–UC09, UC11 \\ \hline
+3. Quản trị nội dung và xuất bản & Tải ảnh hàng loạt, gắn nhãn với gợi ý AI, sinh mô tả nháp và văn bản thay thế, gắn hotspot món đồ, duyệt và xuất bản, quản lý bộ từ vựng phân loại, quản lý tri thức trợ lý & KTS, KTS trưởng, NV nội dung, Dịch vụ AI & UC12–UC17, UC25, UC26 \\ \hline
+4. Phân tích hành vi và xu hướng & Ghi nhận hành vi, bảng điều khiển xu hướng, báo cáo định kỳ, hiệu quả dự án & Kinh doanh, KTS trưởng, Bộ lập lịch & UC21–UC23 \\ \hline
+5. Nền tảng và quản trị hệ thống & Quản lý tài khoản và phân quyền, lập chỉ mục vector, tối ưu SEO, đồng ý thu thập dữ liệu & Quản trị viên, Khách, Hệ thống & UC24, UC27 \\ \hline
+\end{longtable}}
+
+\subsection{Yêu cầu phi chức năng}
+
+{\bangnho
+\begin{longtable}{|L{2.3cm}|C{1.6cm}|L{5.6cm}|L{5cm}|}
+\caption{Yêu cầu phi chức năng tiêu biểu}\label{tab:nfr}\\
+\tbhead{\textbf{Nhóm} & \textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ngưỡng / cách đo}}
+Hiệu năng & NFR-01 & Trang tải nhanh, bộ lọc phản hồi tức thì & LCP < 2,5 s; lọc < 500 ms \\ \hline
+ & NFR-02 & Tìm kiếm vector nhanh khi kho ảnh lớn & < 1 s trên 10.000 ảnh \\ \hline
+Chất lượng hiển thị & NFR-04 & Ảnh đúng màu, không méo & Giữ tỉ lệ gốc trong trang dự án; ảnh bìa được cắt \\ \hline
+ & NFR-05 & Giao diện tối giản theo nhận diện studio & Nền tối, tối đa 2 phông chữ, không hiệu ứng thừa \\ \hline
+ & NFR-06 & Dùng tốt trên điện thoại & Bố cục co giãn; thao tác không phụ thuộc rê chuột \\ \hline
+Bảo mật & NFR-08 & Phân quyền, chặn tệp độc hại, giới hạn gọi AI & Kiểm tra vai trò ở mọi endpoint; ảnh chỉ JPG/PNG/WEBP $\leq$ 8 MB; giới hạn tần suất theo endpoint \\ \hline
+Quyền riêng tư & NFR-09 & Thông báo đồng ý, hành vi ẩn danh & Không gắn hành vi với tài khoản; khách có thể đổi lựa chọn, yêu cầu xóa dữ liệu \\ \hline
+Chất lượng AI & NFR-10 & Gợi ý nhãn đúng ở chiều Phong cách và Không gian & $\geq$ 85\% so với nhãn KTS đã duyệt (công cụ \code{eval\_labels.py}) \\ \hline
+ & NFR-11 & Gợi ý không gian tương tự liên quan & precision@5 $\geq$ 0,7 \\ \hline
+Khả năng vận hành & NFR-12 & Đăng một dự án nhanh & Dự án 40 ảnh < 20 phút \\ \hline
+Khả năng mở rộng & NFR-13 & Thêm phong cách mới không sửa mã nguồn & Thêm giá trị ở trang quản lý phân loại là bộ lọc, gắn nhãn, trợ lý và bộ phân loại AI dùng được ngay \\ \hline
+\end{longtable}}
+
+\subsection{Quy tắc nghiệp vụ cốt lõi}
+
+{\bangnho
+\begin{longtable}{|C{1.4cm}|L{3.6cm}|L{9.6cm}|}
+\caption{Các quy tắc nghiệp vụ cốt lõi}\label{tab:br}\\
+\tbhead{\textbf{Mã} & \textbf{Quy tắc} & \textbf{Nội dung}}
+BR-01 & Thứ tự xuất bản & Ảnh đi qua Nháp → Chờ biên tập → Chờ duyệt → Đã duyệt → Đã xác nhận quyền → Đã đăng; không được nhảy bước. \\ \hline
+BR-02 & Quyền chuyển trạng thái & Nháp → Chờ biên tập: KTS, KTS trưởng, quản trị; Chờ biên tập → Chờ duyệt: NV nội dung, KTS trưởng, quản trị; các bước sau: chỉ KTS trưởng và quản trị. \\ \hline
+BR-03 & Đủ nhãn bắt buộc & Ảnh chỉ rời trạng thái Nháp khi đã có giá trị cho mọi chiều phân loại bắt buộc. \\ \hline
+BR-04 & Trả về, lưu nội bộ, gỡ ảnh & Ảnh có thể bị trả về Nháp kèm lý do; ảnh đã duyệt mà khách không đồng ý công bố chuyển sang “Lưu nội bộ” và không bao giờ hiển thị công khai; ảnh đã đăng có thể gỡ xuống; ảnh Nháp tải nhầm, hoặc ảnh lưu nội bộ studio không còn giữ (do KTS trưởng), có thể bị loại bỏ kèm lý do (không xóa dữ liệu, khôi phục được về Nháp). Mỗi bước chỉ mở đúng phần việc của bước đó: nhãn, vật liệu, hotspot sửa ở Nháp (KTS) và Chờ duyệt (KTS trưởng); mô tả, văn bản thay thế sửa từ Nháp (KTS viết bản đầu) đến Chờ duyệt (NV nội dung cùng KTS hoàn thiện); từ Đã duyệt trở đi không ai sửa, muốn sửa phải trả về Nháp hoặc gỡ khỏi website. Quản trị viên được sửa ở mọi bước. Mọi chuyển trạng thái và mọi lần sửa được ghi nhật ký duyệt. \\ \hline
+BR-05 & Chỉ dùng nội dung đã đăng & Trang khách, tìm kiếm, trợ lý và gợi ý chỉ dùng ảnh ở trạng thái Đã đăng; ảnh chưa đăng trả về 404 cho khách. \\ \hline
+BR-06 & Trợ lý không nêu giá & Câu trả lời có số tiền bị lược bỏ câu đó; câu hỏi về giá được trả lời rằng studio không đăng giá và mời để lại liên hệ. \\ \hline
+BR-07 & Ngưỡng tin cậy của trợ lý & Tri thức chỉ được dùng khi độ giống $\geq$ 0,90 và Gemma xác nhận các mục trả lời được câu hỏi; mô tả ảnh khi $\geq$ 0,72; dưới 0,62 và không nhắc tới chủ đề nội thất thì từ chối lịch sự; còn lại chuyển cho người thật và ghi “khoảng trống tri thức”. \\ \hline
+BR-08 & Chủ đề cấm & Câu hỏi hoặc câu trả lời chạm chủ đề cấm đang bật được chuyển cho người thật, không trả lời. \\ \hline
+BR-09 & Đồng ý thu thập & Ba mức: đồng ý (phân tích và cá nhân hóa), chỉ phân tích, từ chối (chỉ đếm tổng sự kiện trong ngày). Mã thiết bị chỉ tồn tại khi có đồng ý. \\ \hline
+BR-10 & Điểm quan tâm & Điểm quan tâm của một giá trị phân loại = lượt xem × 1 + lượt lưu × 3 + lượt ảnh được gửi làm brief × 5. \\ \hline
+BR-11 & Khách tiềm năng ngoài giờ & Khách gửi yêu cầu ngoài giờ làm việc được báo thời điểm studio sẽ liên hệ; thông báo cho đội tư vấn được gửi khi vào giờ. \\ \hline
+BR-12 & Lưu giữ hội thoại & Hội thoại trợ lý quá 90 ngày tự động bị xóa. \\ \hline
+BR-13 & Ảnh tìm kiếm của khách & Ảnh khách tải lên để tìm kiếm chỉ xử lý trong bộ nhớ, không lưu; ảnh không phải nội thất bị từ chối. \\ \hline
+BR-14 & Tài khoản bị khóa & Tài khoản bị khóa không đăng nhập được bằng mọi cách (mật khẩu, Google, Facebook) và được báo lý do. \\ \hline
+\end{longtable}}
+
+\section{Mô hình hóa nghiệp vụ}
+
+\subsection{Biểu đồ phân rã chức năng (BFD)}\label{sec:bfd}
+
+Hình~\ref{fig:bfd} phân rã hệ thống thành năm nhóm chức năng với 26 chức năng con. Nhóm 1 và 2 phục vụ khách; nhóm 3 phục vụ nhân sự nội dung; nhóm 4 phục vụ bộ phận kinh doanh và ban lãnh đạo; nhóm 5 là các chức năng nền tảng dùng chung.
+
+\hinhngang{bfd.png}{Biểu đồ phân rã chức năng của hệ thống}{fig:bfd}
+
+\subsection{Quy trình nghiệp vụ tổng thể}
+
+Hình~\ref{fig:business-flow} mô tả sự phối hợp giữa các bên theo bốn chặng. \textit{Tạo và xuất bản nội dung (QT-01):} kiến trúc sư tải ảnh, hệ thống và AI đề xuất nhãn, nhân viên nội dung biên tập, KTS trưởng duyệt chuyên môn, bộ phận kinh doanh xin quyền công bố rồi ảnh được xuất bản. \textit{Thu hút, tương tác, đo lường (QT-06):} khách xem, lọc, tìm bằng ảnh, lưu bộ sưu tập; hệ thống ghi sự kiện (khi có đồng ý) và cập nhật bảng điều khiển. \textit{Chuyển đổi khách (QT-02):} khách để lại thông tin hoặc được trợ lý chuyển tiếp, hệ thống tạo khách tiềm năng kèm hồ sơ hành vi và thông báo cho đội tư vấn; các bước khảo sát, gửi phương án, ký hợp đồng diễn ra ngoài hệ thống. \textit{Sau bán:} ảnh thực tế của công trình hoàn thành quay lại QT-01 thành nội dung mới, còn ban lãnh đạo dùng bảng điều khiển để chọn concept và chủ đề nội dung.
+
+\hinhngang{business-flow.png}{Quy trình nghiệp vụ tổng thể của D3 Studio}{fig:business-flow}
+
+Ở mức hệ thống, Hình~\ref{fig:dfd0} và Hình~\ref{fig:dfd1} là biểu đồ luồng dữ liệu mức ngữ cảnh và mức đỉnh với sáu tiến trình chính và bảy kho dữ liệu (D1–D7).
+
+\hinh[0.95\linewidth]{dfd-0-1-1.png}{Biểu đồ luồng dữ liệu mức ngữ cảnh}{fig:dfd0}
+\hinh[0.95\linewidth]{dfd-0-1-2.png}{Biểu đồ luồng dữ liệu mức đỉnh}{fig:dfd1}
+
+Năm tiến trình 1.0–5.0 được phân rã tiếp ở mức dưới đỉnh (Phụ lục~D, Hình~\ref{fig:dfd21}–\ref{fig:dfd25}); tiến trình 6.0 chỉ đọc và ghi kho D6 nên không phân rã thêm.
+
+Vòng đời của một ảnh (không gian) là trục chính của phân hệ nội dung. Bảng~\ref{tab:vong-doi} mô tả các trạng thái theo quy tắc BR-01 đến BR-05.
+
+{\bangnho
+\begin{longtable}{|L{2.5cm}|L{3.6cm}|L{4.4cm}|L{4.1cm}|}
+\caption{Vòng đời trạng thái của ảnh}\label{tab:vong-doi}\\
+\tbhead{\textbf{Trạng thái} & \textbf{Chuyển đến khi} & \textbf{Được làm} & \textbf{Không được làm}}
+Nháp & Ảnh vừa tải lên; bị trả về; mở lại; gỡ xuống; khôi phục & KTS sửa nhãn, vật liệu, hotspot và viết mô tả đầu tiên; KTS chuyển tiếp khi đủ nhãn bắt buộc; loại bỏ nếu tải nhầm & Hiển thị cho khách; dùng cho trợ lý \\ \hline
+Chờ biên tập & KTS xác nhận nhãn & NV nội dung cùng KTS hoàn thiện mô tả, văn bản thay thế; chuyển sang Chờ duyệt & Sửa nhãn; xuất bản \\ \hline
+Chờ duyệt & NV nội dung biên tập xong & KTS trưởng sửa nhãn nếu sai, duyệt hoặc trả về kèm lý do; NV nội dung chỉnh câu chữ & Hiển thị công khai \\ \hline
+Đã duyệt & KTS trưởng duyệt chuyên môn & Xác nhận quyền công bố; lưu nội bộ & Sửa nội dung; hiển thị khi chưa có quyền công bố \\ \hline
+Đã xác nhận quyền & Có xác nhận quyền công bố & Xuất bản; lưu nội bộ & Sửa nội dung \\ \hline
+Đã đăng & KTS trưởng xuất bản & Hiển thị cho khách, vào tìm kiếm, trợ lý; gỡ xuống Nháp hoặc Lưu nội bộ & Sửa nội dung (phải gỡ xuống trước); tải lại ảnh đè lên \\ \hline
+Lưu nội bộ & Khách không đồng ý công bố & Mở lại về Nháp; KTS trưởng loại bỏ nếu không còn giữ & Hiển thị công khai \\ \hline
+Đã loại bỏ & Ảnh Nháp tải nhầm (nhân viên) hoặc ảnh lưu nội bộ không còn giữ (KTS trưởng), loại bỏ kèm lý do & Khôi phục về Nháp; tải lại đúng tệp cũng đưa ảnh về Nháp & Hiển thị công khai; chuyển tiếp \\ \hline
+\end{longtable}}
+
+Hình~\ref{fig:trang-thai} vẽ cùng vòng đời dưới dạng biểu đồ trạng thái: mũi tên liền là bước tiến (nút «Chuyển sang…»), nét đứt là các đường lùi kèm lý do; trong mỗi ô ghi ai được chuyển bước và ai được sửa nhãn hoặc mô tả ở bước đó (BR-04).
+
+\hinhngang{trang-thai-anh.png}{Biểu đồ trạng thái của ảnh: chuyển bước và quyền sửa theo bước}{fig:trang-thai}
+
+\subsection{Biểu đồ hoạt động (Activity Diagram)}
+
+Nhóm xây dựng bảy biểu đồ hoạt động cho các quy trình chính (Bảng~\ref{tab:ad}). Ba biểu đồ quan trọng nhất được trình bày dưới đây; các biểu đồ còn lại ở Phụ lục~A.
+
+{\bangnho
+\begin{longtable}{|C{1.4cm}|L{5.6cm}|L{2.6cm}|L{4.8cm}|}
+\caption{Danh sách biểu đồ hoạt động}\label{tab:ad}\\
+\tbhead{\textbf{Mã} & \textbf{Tên biểu đồ} & \textbf{Chức năng BFD} & \textbf{Tác nhân}}
+AD-01 & Xuất bản dự án (QT-01) & 3.1 – 3.5 & KTS, NV nội dung, KTS trưởng, Hệ thống/AI \\ \hline
+AD-02 & Xử lý khách tiềm năng (QT-02) & 2.2, 2.5 & Khách, Hệ thống, đội tư vấn \\ \hline
+AD-03 & Thu thập và phân tích xu hướng (QT-06) & 4.1 – 4.3 & Khách, Hệ thống, Kinh doanh \\ \hline
+AD-04 & Hỏi đáp trợ lý và chuyển tiếp & 2.4, 2.5 & Khách, Trợ lý, đội tư vấn \\ \hline
+AD-05 & Tìm không gian bằng ảnh tải lên & 1.5 & Khách, Hệ thống \\ \hline
+AD-06 & Đồng ý thu thập dữ liệu & 5.4 & Khách, Hệ thống \\ \hline
+AD-07 & Lưu ảnh và gửi bộ sưu tập làm brief & 2.1 – 2.3 & Khách, Hệ thống, Kinh doanh \\ \hline
+\end{longtable}}
+
+\tieumuc{a) AD-01 – Xuất bản dự án}
+
+Kiến trúc sư tải ảnh hàng loạt; hệ thống tối ưu dung lượng, tạo các kích thước, rồi AI đề xuất nhãn, dải màu và mô tả nháp. Kiến trúc sư nhóm ảnh theo không gian và xác nhận hoặc sửa nhãn (ảnh tải nhầm được loại bỏ ngay ở bước này, kèm lý do); khi đủ các chiều bắt buộc, ảnh sang bước biên tập lời và SEO của nhân viên nội dung. KTS trưởng duyệt chuyên môn (từ chối thì ghi lý do). Nếu chưa có xác nhận quyền công bố, bộ phận liên quan liên hệ khách; khách không đồng ý thì ảnh được lưu nội bộ. Khi xuất bản, ảnh (vector đã sinh lúc tải lên) bắt đầu xuất hiện trong tìm kiếm, sitemap được cập nhật và mô tả ảnh được nhúng thành tri thức cho trợ lý.
+
+\hinh[0.78\linewidth]{act-1-xuat-ban.png}{Biểu đồ hoạt động xuất bản dự án (AD-01)}{fig:act1}
+
+\tieumuc{b) AD-02 – Xử lý khách tiềm năng}
+
+Khách gửi biểu mẫu liên hệ, gửi bộ sưu tập hoặc được trợ lý chuyển tiếp. Hệ thống tạo bản ghi khách tiềm năng, gắn hồ sơ hành vi (trang đã xem, bộ lọc, ảnh đã lưu) nếu khách đồng ý, rồi thông báo cho đội tư vấn. Các bước phân công, liên hệ, khảo sát, gửi phương án và ký hợp đồng do con người thực hiện ngoài hệ thống; sau bàn giao, ảnh thực tế quay lại quy trình QT-01.
+
+\hinh[0.86\linewidth]{act-2-khach-tiem-nang.png}{Biểu đồ hoạt động xử lý khách tiềm năng (AD-02)}{fig:act2}
+
+\tieumuc{c) AD-04 – Hỏi đáp trợ lý và chuyển tiếp}
+
+Trợ lý trích các ràng buộc trong câu hỏi theo bộ từ vựng phân loại (loại phòng, phong cách, loại công trình), truy hồi tri thức bằng vector. Nếu độ giống đạt ngưỡng và Gemma xác nhận các mục trả lời được câu hỏi, trợ lý sinh câu trả lời chỉ từ tri thức được cung cấp, kiểm tra chủ đề cấm, đính kèm nguồn và tối đa ba dự án minh họa. Nếu không đủ căn cứ, hệ thống ghi khoảng trống tri thức và đề nghị kết nối kiến trúc sư; khi khách đồng ý để lại liên hệ, khách tiềm năng được tạo kèm lịch sử hội thoại. Ngoài giờ làm việc, khách được báo thời điểm dự kiến được liên hệ lại.
+
+\hinh[0.62\linewidth]{act-4-tro-ly.png}{Biểu đồ hoạt động hỏi đáp trợ lý và chuyển tiếp (AD-04)}{fig:act4}
+
+\section{Mô hình hóa Use Case}
+
+\subsection{Biểu đồ Use Case tổng quát}
+
+Biểu đồ use case tổng quát (Hình~\ref{fig:uc0}) gồm 22 use case chia thành năm nhóm: khám phá nội dung, tương tác cá nhân, quản trị nội dung, phân tích và hệ thống, và nhóm use case hệ thống dùng chung (ghi nhận hành vi, lập chỉ mục vector, gợi ý nhãn tự động, sinh mô tả nháp) được các use case khác \textit{include}. Use case UC06 (trắc nghiệm phong cách) được trình bày ở biểu đồ phân rã của khách (Hình~\ref{fig:uc1}). Mã UC18–UC20 và UC10 không còn sử dụng: UC10 là chức năng ước tính chi phí đã bị loại khỏi phạm vi.
+
+\hinh[0.92\linewidth]{uc-0-tong-quan.png}{Biểu đồ use case tổng quát}{fig:uc0}
+
+\subsection{Phân rã Use Case}
+
+\tieumuc{a) Khách tham quan và khách đã đăng ký}
+
+Khách đã đăng ký kế thừa mọi use case của khách tham quan. Các use case khám phá (UC01–UC06) và tương tác (UC07–UC09, UC11) đều không bắt buộc đăng nhập; đăng nhập chỉ cần để giữ bộ sưu tập trên máy chủ.
+
+\hinh{uc-1-khach.png}{Biểu đồ use case phân hệ khách}{fig:uc1}
+
+\tieumuc{b) Nhân viên nội dung}
+
+\hinh{uc-3-noi-dung.png}{Biểu đồ use case nhân viên nội dung}{fig:uc3}
+
+\tieumuc{c) Bộ phận kinh doanh}
+
+\hinh{uc-4-kinh-doanh.png}{Biểu đồ use case bộ phận kinh doanh}{fig:uc4}
+
+Biểu đồ use case của kiến trúc sư và quản trị viên được trình bày ở Phụ lục~B.
+
+\subsection{Đặc tả Use Case}
+
+{\bangnho
+\begin{longtable}{|L{3cm}|L{11.6cm}|}
+\caption{Đặc tả use case Tìm không gian bằng ảnh tải lên}\label{tab:uc04}\\
+\tbhead{\textbf{Mục} & \textbf{Nội dung}}
+Mã, tên & UC04: Tìm không gian bằng ảnh tải lên \\ \hline
+Tác nhân & Khách tham quan (chính); Dịch vụ AI (SigLIP2) \\ \hline
+Mô tả & Khách tải lên một ảnh căn phòng mình thích để tìm các không gian tương tự trong portfolio của studio. \\ \hline
+Tiền điều kiện & Có ít nhất một không gian đã đăng có vector ảnh. \\ \hline
+Luồng chính &
+1. Khách chọn “Tìm bằng ảnh” ở trang Không gian và chọn tệp (tùy chọn giới hạn theo loại phòng). \newline
+2. Hệ thống kiểm tra định dạng (JPG, PNG, WEBP) và dung lượng ($\leq$ 8 MB). \newline
+3. Hệ thống sinh vector của ảnh trong bộ nhớ bằng SigLIP2, không lưu ảnh. \newline
+4. Hệ thống kiểm tra ảnh có phải nội thất không. \newline
+5. Hệ thống suy ra đặc điểm của ảnh (phong cách, tông màu...) từ các ảnh gần nhất trong thư viện. \newline
+6. Hệ thống trả về các không gian giống nhất, tối đa 2 ảnh mỗi dự án, kèm lý do (“Cùng phong cách...”). \\ \hline
+Luồng ngoại lệ & 2a. Sai định dạng: báo lỗi 415; quá 8 MB: báo lỗi 413. \newline 4a. Không phải ảnh nội thất hoặc không có ảnh đủ giống: báo lịch sự, không trả kết quả. \newline Gọi quá 10 lần/phút: báo lỗi 429. \\ \hline
+Hậu điều kiện & Khách xem danh sách kết quả; có thể mở chi tiết, lưu ảnh. Không có dữ liệu ảnh nào được lưu lại. \\ \hline
+Quy tắc & BR-05, BR-13, NFR-08 \\ \hline
+\end{longtable}}
+
+{\bangnho
+\begin{longtable}{|L{3cm}|L{11.6cm}|}
+\caption{Đặc tả use case Hỏi trợ lý ảo}\label{tab:uc09}\\
+\tbhead{\textbf{Mục} & \textbf{Nội dung}}
+Mã, tên & UC09: Hỏi trợ lý ảo \\ \hline
+Tác nhân & Khách tham quan (chính); Dịch vụ AI (embedding, Gemma); Kinh doanh (nhận chuyển tiếp) \\ \hline
+Mô tả & Khách đặt câu hỏi về thiết kế, dịch vụ, dự án của studio; trợ lý trả lời dựa trên tri thức của studio và mô tả ảnh đã đăng. \\ \hline
+Tiền điều kiện & Kho tri thức có mục ở trạng thái Đang dùng. \\ \hline
+Luồng chính &
+1. Khách mở “Hỏi trợ lý” và gửi câu hỏi. \newline
+2. Hệ thống gom ràng buộc (loại phòng, phong cách, loại công trình) với các ràng buộc đã nói trước đó trong hội thoại. \newline
+3. Hệ thống kiểm tra chủ đề cấm, rồi truy hồi các mục tri thức gần nhất theo vector. \newline
+4. Nếu mục tốt nhất đạt ngưỡng 0,90, Gemma soạn câu trả lời chỉ từ các mục đó; nếu Gemma trả lời rằng các mục không đáp ứng câu hỏi thì không mục nào được đọc ra và câu hỏi đi tiếp như chưa khớp (mục chỉ được đọc nguyên văn khi không gọi được Gemma). Nếu không khớp, hệ thống tìm trong mô tả các ảnh đã đăng (ngưỡng 0,72). \newline
+5. Hệ thống kiểm tra lại câu trả lời (chủ đề cấm, số tiền), gắn nguồn đã dùng và tối đa ba thẻ dự án khi câu hỏi về dự án hoặc dịch vụ. \newline
+6. Hội thoại được lưu để nhân viên xem lại. \\ \hline
+Luồng thay thế & 4a. Không đủ căn cứ: trợ lý nói chưa có thông tin chính xác, ghi khoảng trống tri thức, tạo khách tiềm năng dạng chuyển tiếp. \newline 4b. Câu hỏi lạc đề (độ giống với mô tả ảnh < 0,62, không nhắc tới nội thất): từ chối lịch sự, không tạo khách tiềm năng. \newline 4c. Hỏi giá: trả lời rằng studio không đăng giá, mời để lại số điện thoại hoặc email. \newline 4d. Lời chào, cảm ơn: trả lời ngắn, không truy hồi. \\ \hline
+Hậu điều kiện & Câu trả lời hiển thị kèm nguồn; hội thoại được lưu; khách tiềm năng được tạo khi cần. \\ \hline
+Quy tắc & BR-05 – BR-08, BR-11, BR-12 \\ \hline
+\end{longtable}}
+
+{\bangnho
+\begin{longtable}{|L{3cm}|L{11.6cm}|}
+\caption{Đặc tả use case Duyệt và xuất bản dự án}\label{tab:uc14}\\
+\tbhead{\textbf{Mục} & \textbf{Nội dung}}
+Mã, tên & UC14: Duyệt và xuất bản dự án \\ \hline
+Tác nhân & KTS trưởng (chính); KTS, NV nội dung (các bước trước); Hệ thống \\ \hline
+Mô tả & Đưa ảnh của một dự án từ Nháp tới Đã đăng qua các bước kiểm soát chất lượng và quyền công bố. \\ \hline
+Tiền điều kiện & Người dùng đã đăng nhập với vai trò phù hợp; ảnh đã có đủ nhãn bắt buộc. \\ \hline
+Luồng chính &
+1. Người dùng mở trang Quản trị, lọc ảnh theo trạng thái và dự án. \newline
+2. Chọn một hoặc nhiều ảnh, chọn thao tác chuyển sang bước kế tiếp. \newline
+3. Hệ thống kiểm tra vai trò được phép cho bước đó và kiểm tra đủ nhãn bắt buộc. \newline
+4. Hệ thống đổi trạng thái, ghi nhật ký duyệt (người làm, trạng thái trước và sau, thời điểm). \newline
+5. Ở bước xác nhận quyền, KTS trưởng đánh dấu đã có xác nhận của chủ nhà. \newline
+6. Khi xuất bản, hệ thống ghi ngày xuất bản; ảnh xuất hiện ở trang khách, tìm kiếm và trợ lý. \\ \hline
+Luồng thay thế & 1a. Ảnh tải nhầm (sai dự án, không phải ảnh nội thất): KTS chọn Loại bỏ kèm lý do; ảnh sang Đã loại bỏ, không xóa dữ liệu, có thể Khôi phục về Nháp. \newline 3a. Thiếu nhãn bắt buộc hoặc sai vai trò: từ chối, giữ nguyên trạng thái. \newline 3b. KTS trưởng trả về Nháp kèm lý do. \newline 5a. Chủ nhà không đồng ý: chuyển sang Lưu nội bộ. \newline 6a. Ảnh đã đăng cần sửa hoặc khách rút đồng ý: gỡ xuống Nháp hoặc Lưu nội bộ. \newline 7a. Sửa trường không thuộc bước hiện tại: hệ thống từ chối và chỉ thao tác mở lại (trả về Nháp, gỡ khỏi website); quản trị viên được sửa ở mọi bước. \\ \hline
+Hậu điều kiện & Trạng thái mới được lưu; nhật ký duyệt đầy đủ. \\ \hline
+Quy tắc & BR-01 – BR-05; ảnh ở bước sau Nháp không bị tải lại ghi đè (trừ quản trị viên). \\ \hline
+\end{longtable}}
+
+\section{Thiết kế cơ sở dữ liệu}
+
+\subsection{Mô hình thực thể liên kết (ERD)}
+
+CSDL gồm 44 bảng. Hình~\ref{fig:erd} trình bày 18 bảng cốt lõi và quan hệ giữa chúng, chia thành các cụm: phân loại (\code{chieu\_phan\_loai}, \code{gia\_tri\_phan\_loai}, \code{space\_gia\_tri}), nội dung (\code{du\_an}, \code{space}, \code{space\_text}, \code{review\_log}, \code{mon\_do}), khách hàng (\code{app\_user}, \code{bo\_suu\_tap}, \code{bo\_suu\_tap\_anh}, \code{lead}), hành vi (\code{phien\_truy\_cap}, \code{su\_kien}) và trợ lý (\code{hoi\_thoai}, \code{tin\_nhan}, \code{kb\_chunk}, \code{khoang\_trong\_tri\_thuc}). Hotspot của ảnh được lưu dạng JSON trong cột \code{space.hotspots}, mỗi đồ vật có thể trỏ tới một món đồ trong \code{mon\_do} (đường nét đứt).
+
+\hinhngang{erd.png}{Mô hình thực thể liên kết các bảng cốt lõi}{fig:erd}
+
+Bảng~\ref{tab:anh-xa} ánh xạ các lớp của biểu đồ lớp (mục~\ref{sec:class}) sang bảng dữ liệu.
+
+{\bangnho
+\begin{longtable}{|L{3.6cm}|L{11cm}|}
+\caption{Ánh xạ lớp sang bảng dữ liệu}\label{tab:anh-xa}\\
+\tbhead{\textbf{Nhóm} & \textbf{Lớp → bảng chính}}
+Nội dung & DuAn → \code{du\_an}, \code{nhat\_ky\_du\_an} · KhongGian, Anh → \code{space} · Hotspot → \code{space.hotspots} (JSON) · MonDo → \code{mon\_do} · VectorAnh → \code{space.embedding} · VectorMoTa → \code{space\_text} \\ \hline
+Phân loại & ChieuPhanLoai → \code{chieu\_phan\_loai} · GiaTriPhanLoai → \code{gia\_tri\_phan\_loai}, \code{space\_gia\_tri} · ứng viên giá trị mới → \code{ung\_vien\_phan\_loai}, \code{nhat\_ky\_phan\_loai} \\ \hline
+Khách hàng, bán hàng & BoSuuTap → \code{bo\_suu\_tap}, \code{bo\_suu\_tap\_anh} · KhachTiemNang → \code{lead} · kết quả trắc nghiệm → \code{ket\_qua\_trac\_nghiem} \\ \hline
+Hội thoại, hành vi & PhienTruyCap → \code{phien\_truy\_cap} · SuKien → \code{su\_kien}, \code{su\_kien\_an\_danh} · HoiThoai → \code{hoi\_thoai} · TinNhan → \code{tin\_nhan} · tri thức → \code{kb\_chunk}, \code{khoang\_trong\_tri\_thuc}, \code{chu\_de\_cam} · thống kê → các bảng \code{tk\_*} \\ \hline
+Người dùng, phân quyền & NguoiDung → \code{app\_user}, \code{nhat\_ky\_tai\_khoan}, \code{ma\_dat\_mat\_khau} \\ \hline
+\end{longtable}}
+
+\subsection{Mô tả các bảng dữ liệu chính}
+
+{\bangnho
+\begin{longtable}{|L{3.2cm}|L{4.4cm}|L{2cm}|L{5cm}|}
+\caption{Các bảng dữ liệu chính}\label{tab:bang}\\
+\tbhead{\textbf{Bảng} & \textbf{Ý nghĩa} & \textbf{Khóa chính} & \textbf{Khóa ngoại / ràng buộc chính}}
+\code{du\_an} & Dự án: tên, loại, năm, diện tích, số phòng ngủ, thuyết minh & \code{slug} & -- \\ \hline
+\code{space} & Một ảnh không gian: nhãn, mô tả, bảng màu, hotspot, trạng thái duyệt, vector 768 chiều & \code{id} & \code{du\_an\_slug} → \code{du\_an}; \code{relative\_path} duy nhất \\ \hline
+\code{space\_text} & Mô tả dài của ảnh dùng cho trợ lý, kèm vector văn bản & \code{space\_id} & \code{space\_id} → \code{space} \\ \hline
+\code{chieu\_phan\_loai} & Chiều phân loại (phong cách, tông màu...), có cờ bắt buộc, cho phép nhiều giá trị, hiện cho khách & \code{id} & \code{ma\_dinh\_danh} duy nhất \\ \hline
+\code{gia\_tri\_phan\_loai} & Giá trị của một chiều, kèm mô tả và từ đồng nghĩa & \code{id} & \code{chieu\_id} → \code{chieu\_phan\_loai} \\ \hline
+\code{space\_gia\_tri} & Nhãn của ảnh theo từng chiều, ghi nguồn (AI hay người) & (\code{space\_id}, \code{gia\_tri\_id}) & → \code{space}, → \code{gia\_tri\_phan\_loai} \\ \hline
+\code{review\_log} & Nhật ký chuyển trạng thái duyệt & \code{id} & → \code{space}, → \code{app\_user} \\ \hline
+\code{app\_user} & Tài khoản: email, mật khẩu băm Argon2, mã Google/Facebook, vai trò, cờ khóa & \code{id} & \code{email} duy nhất \\ \hline
+\code{bo\_suu\_tap} & Bộ sưu tập đang lưu hoặc đã gửi, mã chia sẻ & \code{id} & \code{nguoi\_dung\_id} → \code{app\_user} \\ \hline
+\code{lead} & Khách tiềm năng: nguồn, liên hệ, ngữ cảnh, hồ sơ hành vi & \code{id} & → \code{phien\_truy\_cap}, \code{bo\_suu\_tap}, \code{hoi\_thoai} \\ \hline
+\code{phien\_truy\_cap} & Phiên truy cập, mã thiết bị ẩn danh, lựa chọn đồng ý & \code{id} & -- \\ \hline
+\code{su\_kien} & Sự kiện hành vi (xem, lưu, chọn trắc nghiệm...) & \code{id} & → \code{phien\_truy\_cap}, → \code{space} \\ \hline
+\code{hoi\_thoai}, \code{tin\_nhan} & Hội thoại với trợ lý và từng tin nhắn, nguồn, điểm giống cao nhất & \code{id} & \code{tin\_nhan.hoi\_thoai\_id} → \code{hoi\_thoai} \\ \hline
+\code{kb\_chunk} & Mục tri thức của trợ lý, vector, trạng thái duyệt & \code{id} & -- \\ \hline
+\code{khoang\_trong\_tri\_thuc} & Câu hỏi trợ lý chưa trả lời được & \code{id} & \code{kb\_chunk\_id} → \code{kb\_chunk} khi đã bổ sung \\ \hline
+\code{mon\_do} & Món đồ nội thất gắn vào hotspot & \code{id} & \code{dich\_vu\_id} → \code{kb\_chunk} (gói dịch vụ) \\ \hline
+\end{longtable}}
+
+Một số nguyên tắc thiết kế dữ liệu được áp dụng xuyên suốt:
+
+\begin{itemize}
+\item \textbf{Bộ nhãn là dữ liệu, không phải mã nguồn:} phong cách, loại phòng, tông màu... là các dòng trong \code{gia\_tri\_phan\_loai}; thêm giá trị mới không cần sửa mã (NFR-13).
+\item \textbf{Vector nằm cạnh dữ liệu:} vector ảnh 768 chiều ở \code{space.embedding}, vector văn bản ở \code{space\_text} và \code{kb\_chunk}; truy vấn lọc và xếp theo độ giống trong cùng một câu SQL.
+\item \textbf{Ghi nhật ký thay vì ghi đè:} các thay đổi duyệt ảnh, phân loại, tri thức, tài khoản, dự án đều có bảng nhật ký riêng.
+\item \textbf{Tách dữ liệu ẩn danh:} khi khách từ chối thu thập, sự kiện chỉ được cộng vào \code{su\_kien\_an\_danh} theo ngày, không gắn phiên.
+\end{itemize}
+
+\section{Thiết kế hệ thống chi tiết (UML Design)}
+
+\subsection{Biểu đồ lớp (Class Diagram)}\label{sec:class}
+
+Biểu đồ lớp tổng quan (Hình~\ref{fig:class0}) gồm 16 lớp ở mức khái niệm. Khi cài đặt, nhóm đơn giản hóa một số điểm cho phù hợp với quy mô: khóa chính dùng số nguyên tự tăng thay cho uuid; lớp Anh và KhongGian được gộp vào bảng \code{space} (mỗi ảnh là một không gian); Hotspot lưu dạng JSON trong \code{space.hotspots} thay cho bảng riêng.
+
+\hinhngang{class-0-tong-quan.png}{Biểu đồ lớp tổng quan}{fig:class0}
+
+\tieumuc{a) Gói Nội dung}
+
+\hinh[0.85\linewidth]{class-1-noi-dung.png}{Biểu đồ lớp gói Nội dung}{fig:class1}
+
+\tieumuc{b) Gói Phân loại (taxonomy)}
+
+\hinh[0.9\linewidth]{class-2-taxonomy.png}{Biểu đồ lớp gói Phân loại}{fig:class2}
+
+\tieumuc{c) Gói Hội thoại và hành vi}
+
+\hinh[0.72\linewidth]{class-4-hanh-vi.png}{Biểu đồ lớp gói Hội thoại và hành vi}{fig:class4}
+
+\tieumuc{d) Gói Người dùng và phân quyền}
+
+\hinh{class-5-nguoi-dung.png}{Biểu đồ lớp gói Người dùng và phân quyền}{fig:class5}
+
+Biểu đồ lớp gói Khách hàng và bán hàng cùng biểu đồ lớp đầy đủ thuộc tính được trình bày ở Phụ lục~B.
+
+\subsection{Biểu đồ tuần tự (Sequence Diagram)}
+
+{\bangnho
+\begin{longtable}{|C{1.3cm}|L{6.4cm}|C{1.9cm}|L{2.9cm}|C{1.6cm}|}
+\caption{Ánh xạ biểu đồ tuần tự và use case}\label{tab:sq}\\
+\tbhead{\textbf{Mã} & \textbf{Nội dung} & \textbf{Use case} & \textbf{Tác nhân} & \textbf{AD}}
+SQ-01 & Gắn nhãn tự động khi tải ảnh & UC12, UC25, UC26 & KTS, Dịch vụ AI & AD-01 \\ \hline
+SQ-02 & Tìm không gian tương tự & UC03 & Khách & -- \\ \hline
+SQ-03 & Hỏi đáp trợ lý (RAG) & UC09 & Khách, Dịch vụ AI & AD-04 \\ \hline
+SQ-04 & Ghi nhận hành vi & UC21 & Khách, Bộ lập lịch & AD-03 \\ \hline
+SQ-05 & Gửi biểu mẫu liên hệ & UC11 & Khách, Kinh doanh & AD-02 \\ \hline
+SQ-06 & Duyệt và xuất bản & UC14 & KTS, NV nội dung, KTS trưởng & AD-01 \\ \hline
+SQ-07 & Gửi bộ sưu tập làm brief & UC08 & Khách, Kinh doanh & AD-07 \\ \hline
+SQ-08 & Tìm bằng ảnh tải lên & UC04 & Khách, Dịch vụ AI & AD-05 \\ \hline
+SQ-09 & Lọc portfolio và xem chi tiết & UC01, UC02 & Khách & -- \\ \hline
+SQ-10 & Tìm bằng mô tả tự nhiên & UC05 & Khách & -- \\ \hline
+SQ-11 & Trắc nghiệm phong cách & UC06 & Khách & -- \\ \hline
+SQ-12 & Lưu ảnh và đăng ký giữ bộ sưu tập & UC07 & Khách & AD-07 \\ \hline
+SQ-13 & Gắn hotspot món đồ & UC17 & KTS & AD-01 \\ \hline
+SQ-14 & Quản lý taxonomy, gộp giá trị & UC15 & KTS trưởng & -- \\ \hline
+SQ-15 & Quản lý tri thức trợ lý & UC16 & NV nội dung, KTS trưởng & AD-04 \\ \hline
+SQ-16 & Báo cáo định kỳ và bảng điều khiển & UC22, UC23 & Kinh doanh, Bộ lập lịch & AD-03 \\ \hline
+SQ-17 & Quản lý tài khoản và phân quyền & UC24 & Quản trị viên & -- \\ \hline
+\end{longtable}}
+
+\tieumuc{a) SQ-01 – Gắn nhãn tự động khi tải ảnh}
+
+Kiến trúc sư tải ảnh lên; mỗi ảnh thành một tác vụ trong hàng đợi và được xử lý lần lượt: backend lưu ảnh, tạo các kích thước, trích bảng màu bằng K-Means, phát hiện đồ vật bằng YOLOv8s, sinh vector SigLIP2, rồi gửi ảnh cùng danh sách giá trị phân loại hiện hành cho Gemma 4 để nhận loại không gian, phong cách kèm độ tin cậy, vật liệu, các món đồ chính, mô tả và văn bản thay thế; cuối cùng gộp khung YOLO với các món đồ Gemma nêu thành hotspot đề xuất và lưu ảnh ở trạng thái Nháp. Tên vật liệu Gemma trả về được chuẩn hoá trước khi lưu (dấu gạch dưới thành dấu cách; tên không dấu như “kinh” lấy lại dạng có dấu “kính” mà thư viện đang dùng), để thẻ duyệt, trang Không gian và bộ lọc Vật liệu đều đọc được; ô Vật liệu trên thẻ duyệt cũng đi qua bước này khi lưu.
+
+\hinh[0.95\linewidth]{seq-01-gan-nhan.png}{Biểu đồ tuần tự gắn nhãn tự động khi tải ảnh (SQ-01)}{fig:sq1}
+
+\tieumuc{b) SQ-03 – Hỏi đáp trợ lý (RAG)}
+
+\hinh[0.95\linewidth]{seq-03-tro-ly.png}{Biểu đồ tuần tự hỏi đáp trợ lý (SQ-03)}{fig:sq3}
+
+\tieumuc{c) SQ-06 – Duyệt và xuất bản}
+
+\hinh[0.95\linewidth]{seq-06-duyet.png}{Biểu đồ tuần tự duyệt và xuất bản (SQ-06)}{fig:sq6}
+
+\tieumuc{d) SQ-08 – Tìm bằng ảnh tải lên}
+
+\hinh[0.9\linewidth]{seq-08-tim-anh.png}{Biểu đồ tuần tự tìm bằng ảnh tải lên (SQ-08)}{fig:sq8}
+
+Các biểu đồ tuần tự còn lại được trình bày ở Phụ lục~C.

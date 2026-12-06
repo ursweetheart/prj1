@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Discard a draft uploaded by mistake
-An architect, lead architect or admin SHALL be able to discard draft photos, for one photo or a selection, all or nothing, with a reason of 5 to 500 characters. A discarded photo SHALL move to "Đã loại bỏ". Its record, image files and log SHALL be kept. Only drafts SHALL be discarded: a selection containing any other status SHALL be refused with that photo named. Content editors SHALL get 403, and anonymous requests 401.
+An architect, lead architect or admin SHALL be able to discard draft photos, for one photo or a selection, all or nothing, with a reason of 5 to 500 characters. A discarded photo SHALL move to "Đã loại bỏ". Its record, image files and log SHALL be kept. Only drafts (and, per the next requirement, photos in "Lưu nội bộ") SHALL be discarded: a selection containing any other status SHALL be refused with that photo named. Content editors SHALL get 403, and anonymous requests 401.
 
 #### Scenario: Architect discards a wrong upload
 - **WHEN** an architect discards a draft with the reason "Ảnh mặt tiền, tải nhầm"
@@ -18,6 +18,17 @@ An architect, lead architect or admin SHALL be able to discard draft photos, for
 #### Scenario: Content editor tries
 - **WHEN** a content editor sends a discard
 - **THEN** the server answers 403
+
+### Requirement: Discard an internal photo no longer kept
+Lead architects and admins SHALL be able to discard photos in "Lưu nội bộ" that the studio no longer keeps, with the same reason, log and restore as a draft. An architect or content editor discarding a photo in "Lưu nội bộ" SHALL get 403, and nothing in that selection SHALL move.
+
+#### Scenario: Lead architect clears an internal photo
+- **WHEN** a lead architect discards a photo in "Lưu nội bộ" with a reason
+- **THEN** the photo is in "Đã loại bỏ", the review log records it from noi_bo, and it can be restored to "Nháp"
+
+#### Scenario: Architect tries an internal photo
+- **WHEN** an architect discards a selection holding a draft and a photo in "Lưu nội bộ"
+- **THEN** the server answers 403 and neither photo moves
 
 ### Requirement: Restore a discarded photo
 An architect, lead architect or admin SHALL be able to restore discarded photos to "Nháp", for one photo or a selection, all or nothing, with a reason of 5 to 500 characters. Only discarded photos SHALL be restored. A discarded photo SHALL NOT be advanced.

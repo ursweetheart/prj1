@@ -75,6 +75,21 @@ def test_rules(photos, as_role):
     assert _post("restore", draft, lead).status_code == 409  # only discarded photos are restored
 
 
+def test_internal_photo_discarded_by_lead_only(photos, as_role):
+    internal = photos("noi_bo")
+    for role in ("architect", "content"):
+        assert _post("discard", internal, as_role(role)).status_code == 403
+    assert _st(internal[0])[0] == "noi_bo"
+    draft = photos()
+    assert _post("discard", draft + internal, as_role("architect")).status_code == 403  # all or nothing
+    assert _st(draft[0])[0] == "draft"
+    r = _post("discard", internal, as_role("lead_architect"))
+    assert r.status_code == 200 and _st(internal[0])[0] == "loai_bo"
+    action, detail = _q("SELECT action, detail FROM review_log WHERE space_id = %s ORDER BY id DESC LIMIT 1", internal[0])[0]
+    assert action == "discard" and detail["from"] == "noi_bo"
+    assert _post("restore", internal, as_role("architect")).status_code == 200 and _st(internal[0])[0] == "draft"
+
+
 def test_discarded_is_final_and_never_public(photos, as_role):
     admin = as_role("admin")
     sid = photos()[0]
@@ -106,4 +121,4 @@ def test_uploader_told(photos, as_role, monkeypatch, caplog):
     sid = photos()[0]
     with caplog.at_level(logging.INFO, logger="d3.review"):
         assert _post("discard", [sid], as_role("architect")).status_code == 200  # TestClient runs the notice task
-    assert "Loại bỏ (tải nhầm)" in caplog.text and REASON in caplog.text
+    assert "Loại bỏ" in caplog.text and REASON in caplog.text

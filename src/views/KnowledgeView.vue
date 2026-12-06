@@ -76,11 +76,11 @@
               <button v-if="e.trang_thai === 'dang_dung'" class="btn btn-ghost" type="button" :disabled="busy" @click="move(e, 'tat')">Tắt</button>
               <button v-if="e.trang_thai !== 'nhap'" class="btn btn-ghost" type="button" :disabled="busy" @click="move(e, 'nhap')">Về nháp</button>
               <button v-if="isApprover" class="btn btn-ghost kn-danger" type="button" :disabled="busy || e.lien_ket"
-                      :title="e.lien_ket ? 'Điểm nóng đang liên kết tới mục này' : null" @click="askDelete(e, $event)">Xoá</button>
+                      :title="e.lien_ket ? 'Hotspot đang liên kết tới mục này' : null" @click="askDelete(e, $event)">Xoá</button>
               <button class="btn btn-ghost" type="button" @click="closeEditor">Đóng</button>
             </div>
             <p v-if="priceBlocked(e) && e.trang_thai === 'cho_duyet'" class="small">Đang chờ KTS trưởng duyệt (mục có giá).</p>
-            <p v-if="e.lien_ket" class="small">Điểm nóng trên ảnh liên kết tới mục này nên không đổi tên hay xoá được; vẫn sửa được nội dung.</p>
+            <p v-if="e.lien_ket" class="small">Hotspot trên ảnh liên kết tới mục này nên không đổi tên hay xoá được; vẫn sửa được nội dung.</p>
           </form>
         </li>
       </ul>
@@ -158,7 +158,7 @@ const EntryFields = defineComponent({
       field('kind', 'Loại', h('select', { ...attrs('kind'), onChange: e => { p.form.kind = e.target.value } },
         Object.entries(KIND).map(([v, t]) => h('option', { value: v, selected: p.form.kind === v }, t)))),
       field('title', 'Tiêu đề', h('input', { ...attrs('title', { help: p.titleLocked }), maxlength: 200, readonly: p.titleLocked }),
-        p.titleLocked ? 'Điểm nóng đang liên kết tới tiêu đề này nên không đổi được.' : null),
+        p.titleLocked ? 'Hotspot đang liên kết tới tiêu đề này nên không đổi được.' : null),
       field('cum_tu_khop', 'Cụm từ khớp', h('input', { ...attrs('cum_tu_khop', { help: true }), maxlength: 500 }),
         'Cách khách hay hỏi, vd «mất bao lâu thời gian hoàn thành thiết kế». Trợ lý so câu hỏi với tiêu đề và cụm từ này.'),
       field('content', 'Câu trả lời', h('textarea', { ...attrs('content', { help: true }), rows: 5, maxlength: 4000 }),

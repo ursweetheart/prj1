@@ -4,7 +4,7 @@ import os
 import psycopg
 from pgvector.psycopg import register_vector
 
-from pipeline import projects
+from pipeline import materials, projects
 from pipeline.schemas import SpaceRecord
 
 DSN = os.getenv("D3_DSN", "postgresql://d3:d3@localhost:5432/d3")
@@ -37,7 +37,7 @@ def save_records(records: list[SpaceRecord], overwrite: bool = True) -> int:
             conn.execute(UPSERT, (
                 r.relative_path, r.image_name, r.subfolder,
                 c.space_type if c else None, c.design_style if c else None,
-                c.design_style_confidence if c else None, c.materials if c else None,
+                c.design_style_confidence if c else None, materials.normalize(c.materials, conn) if c else None,
                 c.seo_metadata.caption if c else None, c.seo_metadata.alt_text if c else None,
                 r.color_analysis.model_dump_json(), r.furniture_detection.model_dump_json(),
                 r.embedding,

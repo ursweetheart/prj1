@@ -1,0 +1,30 @@
+% MỞ ĐẦU
+\muclon{MỞ ĐẦU}
+
+\mucnho{1. Lý do chọn đề tài}
+
+Thị trường thiết kế nội thất tại Việt Nam có nhiều studio quy mô nhỏ và vừa. Với họ, website portfolio vừa là “phòng trưng bày” vừa là kênh tìm khách chính. Tuy nhiên, phần lớn website hiện nay chỉ là các trang ảnh tĩnh: khách phải tự lướt qua hàng trăm bức ảnh để tìm một không gian hợp ý, không lọc được theo phong cách hay tông màu, và gần như không có cách nào hỏi nhanh một câu như “studio đã làm phòng khách Indochine tông ấm chưa?”.
+
+Khảo sát với D3 Studio (mục~\ref{sec:khao-sat}) cho thấy đúng những vấn đề đó. Studio có khoảng 50–100 công trình có ảnh dùng được, mỗi công trình đăng chọn lọc 10–15 ảnh; ảnh do mỗi thành viên tự giữ; một công trình thường pha trộn nhiều phong cách; chưa có đoạn mô tả nào được viết sẵn. Studio muốn website trở thành nơi trưng bày chính thay cho Behance, và sau khi bàn giao, nhân viên marketing sẽ là người đăng công trình mới.
+
+Các công nghệ AI hiện nay (mô hình thị giác–ngôn ngữ, mô hình phát hiện đồ vật, mô hình ngôn ngữ lớn và cơ sở dữ liệu vector) cho phép giải quyết những việc trước đây tốn nhiều công sức: gợi ý nhãn cho ảnh mới, tìm ảnh giống một bức ảnh khách tải lên, hiểu một câu mô tả tự nhiên, và trả lời câu hỏi dựa trên chính nội dung của studio. Vì vậy nhóm chọn đề tài \textit{“Xây dựng website portfolio thiết kế nội thất tích hợp AI cho D3 Studio”}, vừa giải quyết một bài toán thực tế, vừa cho phép nhóm vận dụng kiến thức phân tích thiết kế hệ thống, cơ sở dữ liệu và học máy.
+
+\mucnho{2. Mục tiêu của đề tài}
+
+Mục tiêu tổng quát là xây dựng một website portfolio tiếng Việt cho D3 Studio, trong đó AI hỗ trợ cả phía khách tham quan lẫn phía nhân viên studio. Cụ thể, nhóm đặt ra năm mục tiêu hệ thống:
+
+\begin{itemize}
+\item \textbf{SG-01 – Khám phá đa chiều:} khách lọc portfolio theo nhiều chiều cùng lúc (loại công trình, không gian, phong cách, tông màu, vật liệu, mức đầu tư); bộ chiều phân loại do studio tự quản lý, thêm phong cách mới không cần sửa mã nguồn.
+\item \textbf{SG-02 – Gán nhãn tự động:} khi tải ảnh mới, hệ thống tự gợi ý loại không gian, phong cách, bảng màu, đồ vật và mô tả nháp để nhân viên chỉ cần kiểm tra lại.
+\item \textbf{SG-03 – Tìm kiếm tương tự:} tìm không gian giống một ảnh có sẵn, giống ảnh khách tải lên, hoặc khớp một câu mô tả tự nhiên.
+\item \textbf{SG-04 – Trợ lý hỏi đáp:} trợ lý trả lời dựa trên dữ liệu của chính studio (RAG), dẫn nguồn ảnh và dự án đã dùng, từ chối câu hỏi ngoài chủ đề và không bao giờ nêu giá.
+\item \textbf{SG-05 – Hiểu khách hàng:} ghi nhận hành vi xem, lưu ảnh và gửi yêu cầu (chỉ khi khách đồng ý), tổng hợp thành điểm quan tâm và xu hướng cho bộ phận kinh doanh; chuyển các yêu cầu tư vấn thành khách tiềm năng.
+\end{itemize}
+
+\mucnho{3. Ý nghĩa thực tiễn của đề tài}
+
+\textbf{Đối với khách hàng của studio:} khách tìm được không gian hợp ý nhanh hơn bằng nhiều cách (lọc, mô tả bằng lời, tải ảnh lên, làm trắc nghiệm phong cách), lưu ảnh thành bộ sưu tập và gửi luôn bộ sưu tập đó làm “phiếu yêu cầu thiết kế” mà không phải mô tả lại từ đầu.
+
+\textbf{Đối với D3 Studio:} việc đăng một công trình mới chuyển từ viết tay toàn bộ nhãn và mô tả sang kiểm tra lại gợi ý của AI, có quy trình duyệt và xác nhận quyền công bố rõ ràng. Bộ phận kinh doanh nhận được khách tiềm năng kèm ngữ cảnh (khách đã xem gì, lưu gì, hỏi gì) và báo cáo xu hướng hằng tuần để định hướng nội dung.
+
+\textbf{Đối với nhóm thực hiện:} đề tài là cơ hội áp dụng trọn vẹn quy trình phát triển phần mềm, từ khảo sát người dùng thật, phân tích thiết kế bằng UML, đến xây dựng, kiểm thử và đóng gói một hệ thống có tích hợp AI.
