@@ -20,8 +20,10 @@
         <button class="btn btn-primary" type="submit" :disabled="uploading">{{ uploading ? 'Đang xử lý…' : 'Tải lên' }}</button>
       </div>
       <template v-if="progress.total">
-        <progress :value="progress.done" :max="progress.total" style="width:100%"></progress>
-        <p class="small num" aria-live="polite">{{ uploading ? `AI đã xử lý ${progress.done}/${progress.total} ảnh`
+        <progress class="rv-progress" :class="{ busy: uploading }" :value="progress.done" :max="progress.total"
+                  aria-label="Tiến độ xử lý ảnh"></progress>
+        <p class="small num" aria-live="polite">{{ uploading
+          ? `AI đã xử lý ${progress.done}/${progress.total} ảnh · ${Math.round(100 * progress.done / progress.total)}%`
           : `Đã xử lý xong ${progress.ok} ảnh` }}</p>
       </template>
       <ul v-if="failed.length" class="small" style="color:var(--danger);margin:0" role="alert">
@@ -46,6 +48,9 @@
       </button>
       <button v-if="canReturn" class="btn btn-secondary" type="button" :disabled="!selected.size"
               @click="ask('return', [...selected], $event)">Trả về nháp {{ selected.size }} mục</button>
+      <!-- discard-draft-photos: a draft uploaded by mistake leaves the queue (kept, restorable) -->
+      <button v-if="status === 'draft' && isStaff" class="btn rv-discard" type="button" :disabled="!selected.size"
+              @click="ask('discard', [...selected], $event)">Loại bỏ {{ selected.size }} mục</button>
     </div>
     <!-- unpublish-photos: on "Đã đăng", the lead architect / admin can take photos down (with a reason) -->
     <div v-if="canUnpublish && rows.length" class="row g10" style="margin-top:16px;flex-wrap:wrap;align-items:center">
@@ -150,6 +155,10 @@
                 <button v-if="status === 'noi_bo'" class="btn btn-secondary" type="button" @click="ask('reopen', [r.id], $event)">Mở lại</button>
                 <button v-if="status === 'published'" class="btn btn-ghost" type="button" @click="ask('unpublish', [r.id], $event)">Gỡ khỏi website</button>
               </template>
+              <template v-if="isStaff">
+                <button v-if="status === 'draft'" class="btn rv-discard" type="button" @click="ask('discard', [r.id], $event)">Loại bỏ</button>
+                <button v-if="status === 'loai_bo'" class="btn btn-secondary" type="button" @click="ask('restore', [r.id], $event)">Khôi phục</button>
+              </template>
               <span v-if="saved === r.id" class="small" aria-live="polite">Đã lưu</span>
             </div>
           </div>
@@ -186,8 +195,8 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  APPROVERS, NEXT_STATUS, RETURNABLE, imageSrcset, STAFF, STATUS_VI, advanceSpaces, getSpace, getTaxonomy, hasRole,
-  imageUrl, keepInternal, listSpaces, projectOf, reopenSpaces, returnSpaces, reviewSpace, setTags, suggestValue, toFacet, unpublishSpaces,
+  APPROVERS, NEXT_STATUS, RETURNABLE, imageSrcset, STAFF, STATUS_VI, advanceSpaces, discardSpaces, getSpace, getTaxonomy, hasRole,
+  imageUrl, keepInternal, listSpaces, projectOf, reopenSpaces, restoreSpaces, returnSpaces, reviewSpace, setTags, suggestValue, toFacet, unpublishSpaces,
   uploadAll
 } from '@/api'
 import HotspotEditor from '@/components/HotspotEditor.vue'
@@ -360,11 +369,11 @@ const canSelect = computed(() => canAdvance.value || canUnpublish.value)
 const onlyReturned = ref(false)
 const moved = ref('')
 const REASON_VI = { tra_ve: 'Bị trả về', noi_bo: 'Lưu nội bộ', mo_lai: 'Mở lại', go_xuong: 'Đã gỡ khỏi website',
-  go_noi_bo: 'Gỡ khỏi website, lưu nội bộ' }
+  go_noi_bo: 'Gỡ khỏi website, lưu nội bộ', loai_bo: 'Đã loại bỏ', khoi_phuc: 'Khôi phục' }
 const ACTION_VI = { return: 'Trả về nháp', keep_internal: 'Lưu nội bộ, không xuất bản', reopen: 'Mở lại về nháp',
-  unpublish: 'Gỡ khỏi website' }
+  unpublish: 'Gỡ khỏi website', discard: 'Loại bỏ ảnh tải nhầm', restore: 'Khôi phục về nháp' }
 const CALL = { return: returnSpaces, keep_internal: keepInternal, reopen: reopenSpaces,
-  unpublish: (ids, reason) => unpublishSpaces(ids, reason, dlg.internal) }
+  unpublish: (ids, reason) => unpublishSpaces(ids, reason, dlg.internal), discard: discardSpaces, restore: restoreSpaces }
 const when = t => (t ? new Date(t).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '')
 const dlgEl = ref(null)
 const dlg = reactive({ action: '', ids: [], reason: '', error: '', busy: false, opener: null, internal: false })
@@ -406,9 +415,28 @@ getTaxonomy()
 </script>
 
 <style scoped>
+/* discard-draft-photos: a removal, kept apart from "Chuyển sang…" and coloured as one so it is never a stray click */
+.rv-discard { margin-left: auto; color: color-mix(in oklab, var(--danger), white 35%);
+  border-color: color-mix(in oklab, var(--danger) 60%, transparent) }
+.rv-discard:hover:not(:disabled), .rv-discard:focus-visible { color: var(--accent-on); background-color: var(--danger);
+  border-color: var(--danger); transform: translateY(-2px) }
+.rv-discard:disabled { opacity: .45; cursor: not-allowed }
 .rv-anchor { scroll-margin-top: 232px } /* below the fixed header, as .page-top */
 @media (min-width: 1024px) { .rv-anchor { scroll-margin-top: 128px } }
 .panel { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px }
+/* upload progress: a thin accent bar on a faint track; while the AI works, a light sweep shows it is alive */
+.rv-progress { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 6px; margin: 14px 0 6px;
+  border: 0; border-radius: 999px; overflow: hidden; background: color-mix(in oklab, var(--fg) 12%, transparent) }
+.rv-progress::-webkit-progress-bar { background: transparent }
+.rv-progress::-webkit-progress-value { border-radius: 999px; background: var(--accent); transition: width var(--motion-base) var(--ease) }
+.rv-progress::-moz-progress-bar { border-radius: 999px; background: var(--accent) }
+.rv-progress.busy::-webkit-progress-value { background: linear-gradient(90deg, var(--accent) 30%, color-mix(in oklab, var(--accent), white 35%) 50%, var(--accent) 70%) 0 0 / 200% 100%; animation: rv-sweep 1.4s linear infinite }
+.rv-progress.busy::-moz-progress-bar { background: linear-gradient(90deg, var(--accent) 30%, color-mix(in oklab, var(--accent), white 35%) 50%, var(--accent) 70%) 0 0 / 200% 100%; animation: rv-sweep 1.4s linear infinite }
+@keyframes rv-sweep { from { background-position: 100% 0 } to { background-position: -100% 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .rv-progress.busy::-webkit-progress-value { animation: none }
+  .rv-progress.busy::-moz-progress-bar { animation: none }
+}
 .thumb { padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-sm); overflow: hidden }
 .thumb img { width: 140px; height: 100px; object-fit: cover; display: block }
 .thumb:disabled { cursor: default }

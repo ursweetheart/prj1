@@ -66,22 +66,40 @@ def run(conn, projects: list, photos: dict, site_vecs: dict, threshold: float = 
             "destinations": pj.destinations(conn)}
 
 
-def ingest(conn, keys: list) -> int:
-    """Unmatched site photos -> draft spaces in <slug with _>/<file> (project-space-sync naming) of their project."""
+def ingest(conn, keys: list, workers: int = 8) -> int:
+    """Unmatched site photos -> draft spaces in <slug with _>/<file> (project-space-sync naming) of their project.
+    Gemini calls run `workers` at a time; a photo Gemini could not label is not stored, so the next run retries it."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
     from pipeline.processor import SpaceImageProcessor
     from pipeline.store import save_records
 
     processor = SpaceImageProcessor()
-    for i, (slug, file) in enumerate(keys, 1):
+
+    def one(slug, file):
         rel = f"{slug.replace('-', '_')}/{file}"
         dest = os.path.join(IMG_DIR, rel)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copy2(pj.SITE_PHOTOS / slug / file, dest)
-        save_records([processor.process_image(dest, base_dir=IMG_DIR)])  # its own connection: committed per photo
-        conn.execute("UPDATE space SET du_an_slug = %s, anh_trang = %s WHERE relative_path = %s", (slug, file, rel))
-        conn.commit()
-        print(f"[{i}/{len(keys)}] {rel}", flush=True)
-    return len(keys)
+        return slug, file, rel, processor.process_image(dest, base_dir=IMG_DIR)
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(one, *k) for k in keys]
+        for i, fut in enumerate(as_completed(futures), 1):
+            try:
+                slug, file, rel, rec = fut.result()
+            except Exception as e:
+                print(f"[{i}/{len(keys)}] FAILED: {e}", flush=True)
+                continue
+            if rec.llm_usage is None:  # heuristic fallback: Gemini failed, don't store guessed labels
+                print(f"[{i}/{len(keys)}] {rel}: Gemini failed, skipped", flush=True)
+                continue
+            save_records([rec])  # its own connection: committed per photo
+            conn.execute("UPDATE space SET du_an_slug = %s, anh_trang = %s WHERE relative_path = %s", (slug, file, rel))
+            conn.commit()
+            done += 1
+            print(f"[{i}/{len(keys)}] {rel}", flush=True)
+    return done
 
 
 def report(r: dict) -> None:
@@ -112,6 +130,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--ingest", action="store_true")
     ap.add_argument("--limit", type=int, default=10)
+    ap.add_argument("--workers", type=int, default=8, help="with --ingest: Gemini calls at a time")
     ap.add_argument("slugs", nargs="*", help="with --ingest: only these projects")
     args = ap.parse_args()
 
@@ -129,7 +148,7 @@ def main():
         conn.commit()
         if args.ingest:
             todo = [k for k in r["unmatched"] if not args.slugs or k[0] in args.slugs]
-            print(f"ingested {ingest(conn, todo[:args.limit])} photo(s)")
+            print(f"ingested {ingest(conn, todo[:args.limit], args.workers)} photo(s)")
 
 
 if __name__ == "__main__":

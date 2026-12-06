@@ -1,65 +1,1916 @@
 {
   "indochine-chinoiserie-villa": [
-    {"ten": "Phòng khách", "ids": [51, 54, 55, 56, 57, 58, 59], "dai_dien": 51},
-    {"ten": "Phòng ăn", "ids": [52], "dai_dien": 52},
-    {"ten": "Sảnh", "ids": [53], "dai_dien": 53}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        51,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "dai_dien": 51
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        52
+      ],
+      "dai_dien": 52
+    },
+    {
+      "ten": "Sảnh",
+      "ids": [
+        53
+      ],
+      "dai_dien": 53
+    }
   ],
   "luxury-apartment": [
-    {"ten": "Phòng khách", "ids": [60, 61, 62, 65, 66, 80], "dai_dien": 61},
-    {"ten": "Phòng ăn", "ids": [63, 64, 67, 71, 74, 75, 76, 78, 79], "dai_dien": 63},
-    {"ten": "Phòng ngủ", "ids": [68, 69, 70, 72, 73], "dai_dien": 72},
-    {"ten": "Phòng thay đồ", "ids": [77], "dai_dien": 77}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        60,
+        61,
+        62,
+        65,
+        66,
+        80
+      ],
+      "dai_dien": 61
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        63,
+        64,
+        67,
+        71,
+        74,
+        75,
+        76,
+        78,
+        79
+      ],
+      "dai_dien": 63
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        68,
+        69,
+        70,
+        72,
+        73,
+        13488,
+        13495
+      ],
+      "dai_dien": 72
+    },
+    {
+      "ten": "Phòng thay đồ",
+      "ids": [
+        77
+      ],
+      "dai_dien": 77
+    }
   ],
   "hanjadin-apartment": [
-    {"ten": "Phòng khách", "ids": [22, 23, 25, 45, 48], "dai_dien": 25},
-    {"ten": "Bếp & phòng ăn", "ids": [21, 24, 26, 28, 32, 43, 46, 49, 50], "dai_dien": 24},
-    {"ten": "Phòng làm việc", "ids": [27, 30, 47], "dai_dien": 30},
-    {"ten": "Sảnh", "ids": [29], "dai_dien": 29},
-    {"ten": "Phòng ngủ master", "ids": [31, 34, 35, 36, 37, 42], "dai_dien": 37},
-    {"ten": "Phòng ngủ", "ids": [38, 39, 40], "dai_dien": 38},
-    {"ten": "Phòng tắm", "ids": [33, 41, 44], "dai_dien": 41}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        22,
+        23,
+        25,
+        45,
+        48
+      ],
+      "dai_dien": 25
+    },
+    {
+      "ten": "Bếp & phòng ăn",
+      "ids": [
+        21,
+        24,
+        26,
+        28,
+        32,
+        43,
+        46,
+        49,
+        50,
+        13378
+      ],
+      "dai_dien": 24
+    },
+    {
+      "ten": "Phòng làm việc",
+      "ids": [
+        27,
+        30,
+        47
+      ],
+      "dai_dien": 30
+    },
+    {
+      "ten": "Sảnh",
+      "ids": [
+        29
+      ],
+      "dai_dien": 29
+    },
+    {
+      "ten": "Phòng ngủ master",
+      "ids": [
+        31,
+        34,
+        35,
+        36,
+        37,
+        42
+      ],
+      "dai_dien": 37
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        38,
+        39,
+        40
+      ],
+      "dai_dien": 38
+    },
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        33,
+        41,
+        44
+      ],
+      "dai_dien": 41
+    }
   ],
   "modern-townhouse": [
-    {"ten": "Phòng khách", "ids": [81, 92, 98, 99, 100, 101], "dai_dien": 98},
-    {"ten": "Bếp & phòng ăn", "ids": [82, 83, 84, 85, 102, 103, 104], "dai_dien": 82},
-    {"ten": "Phòng ngủ master", "ids": [86, 87, 88, 89], "dai_dien": 87},
-    {"ten": "Phòng thay đồ", "ids": [90, 91, 93], "dai_dien": 91},
-    {"ten": "Phòng tắm", "ids": [94], "dai_dien": 94},
-    {"ten": "Phòng ngủ", "ids": [95, 96, 97], "dai_dien": 97}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        81,
+        92,
+        98,
+        99,
+        100,
+        101
+      ],
+      "dai_dien": 98
+    },
+    {
+      "ten": "Bếp & phòng ăn",
+      "ids": [
+        82,
+        83,
+        84,
+        85,
+        102,
+        103,
+        104
+      ],
+      "dai_dien": 82
+    },
+    {
+      "ten": "Phòng ngủ master",
+      "ids": [
+        86,
+        87,
+        88,
+        89
+      ],
+      "dai_dien": 87
+    },
+    {
+      "ten": "Phòng thay đồ",
+      "ids": [
+        90,
+        91,
+        93
+      ],
+      "dai_dien": 91
+    },
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        94
+      ],
+      "dai_dien": 94
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        95,
+        96,
+        97
+      ],
+      "dai_dien": 97
+    }
   ],
   "modern-wabisabi-apartment": [
-    {"ten": "Phòng khách", "ids": [106, 107, 110, 111, 113, 128, 131], "dai_dien": 106},
-    {"ten": "Bếp & phòng ăn", "ids": [105, 108, 109, 112, 114, 126, 127, 129, 130], "dai_dien": 105},
-    {"ten": "Phòng làm việc", "ids": [116, 125], "dai_dien": 116},
-    {"ten": "Phòng ngủ master", "ids": [115, 117, 118, 119, 120, 121, 122], "dai_dien": 117},
-    {"ten": "Phòng tắm", "ids": [123, 124], "dai_dien": 123}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        106,
+        107,
+        110,
+        111,
+        113,
+        128,
+        131
+      ],
+      "dai_dien": 106
+    },
+    {
+      "ten": "Bếp & phòng ăn",
+      "ids": [
+        105,
+        108,
+        109,
+        112,
+        114,
+        126,
+        127,
+        129,
+        130
+      ],
+      "dai_dien": 105
+    },
+    {
+      "ten": "Phòng làm việc",
+      "ids": [
+        116,
+        125
+      ],
+      "dai_dien": 116
+    },
+    {
+      "ten": "Phòng ngủ master",
+      "ids": [
+        115,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122
+      ],
+      "dai_dien": 117
+    },
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        123,
+        124
+      ],
+      "dai_dien": 123
+    }
   ],
   "wallnut-villa": [
-    {"ten": "Phòng khách", "ids": [133, 134, 135, 141, 142, 146, 147, 149], "dai_dien": 135},
-    {"ten": "Bếp & phòng ăn", "ids": [136, 137, 138, 139, 140, 143, 144, 145, 148], "dai_dien": 136}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        133,
+        134,
+        135,
+        141,
+        142,
+        146,
+        147,
+        149
+      ],
+      "dai_dien": 135
+    },
+    {
+      "ten": "Bếp & phòng ăn",
+      "ids": [
+        136,
+        137,
+        138,
+        139,
+        140,
+        143,
+        144,
+        145,
+        148
+      ],
+      "dai_dien": 136
+    }
   ],
   "indochine-bedroom": [
-    {"ten": "Phòng ngủ", "ids": [1, 2, 14, 15, 16, 17, 18, 19, 20], "dai_dien": 2},
-    {"ten": "Phòng thay đồ", "ids": [3, 4, 5, 6, 7, 8, 9, 12], "dai_dien": 3},
-    {"ten": "Phòng tắm", "ids": [10, 11, 13], "dai_dien": 13}
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        1,
+        2,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "dai_dien": 2
+    },
+    {
+      "ten": "Phòng thay đồ",
+      "ids": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        12
+      ],
+      "dai_dien": 3
+    },
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        10,
+        11,
+        13
+      ],
+      "dai_dien": 13
+    }
   ],
   "working-space": [
-    {"ten": "Phòng làm việc", "ids": [150, 151, 152, 153], "dai_dien": 150}
+    {
+      "ten": "Phòng làm việc",
+      "ids": [
+        150,
+        151,
+        152,
+        153
+      ],
+      "dai_dien": 150
+    }
   ],
   "apartment-in-grey": [
-    {"ten": "Phòng khách", "ids": [6558, 6559, 6560, 6989], "dai_dien": 6559},
-    {"ten": "Phòng ngủ & góc làm việc", "ids": [6563, 6564, 6567, 6568, 6988], "dai_dien": 6567},
-    {"ten": "Phòng ngủ master", "ids": [6565, 6569], "dai_dien": 6565},
-    {"ten": "Phòng tắm", "ids": [6990, 6991], "dai_dien": 6990}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        6558,
+        6559,
+        6560,
+        6989
+      ],
+      "dai_dien": 6559
+    },
+    {
+      "ten": "Phòng ngủ & góc làm việc",
+      "ids": [
+        6563,
+        6564,
+        6567,
+        6568,
+        6988
+      ],
+      "dai_dien": 6567
+    },
+    {
+      "ten": "Phòng ngủ master",
+      "ids": [
+        6565,
+        6569
+      ],
+      "dai_dien": 6565
+    },
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        6990,
+        6991
+      ],
+      "dai_dien": 6990
+    }
   ],
   "apartment-in-hanoi": [
-    {"ten": "Phòng ngủ", "ids": [6683, 6684, 6787], "dai_dien": 6684},
-    {"ten": "Phòng khách", "ids": [6992, 6993, 6994, 6995, 6996], "dai_dien": 6996},
-    {"ten": "Phòng ăn", "ids": [6997, 6998, 6999], "dai_dien": 6998}
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        6683,
+        6684,
+        6787
+      ],
+      "dai_dien": 6684
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        6992,
+        6993,
+        6994,
+        6995,
+        6996
+      ],
+      "dai_dien": 6996
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        6997,
+        6998,
+        6999
+      ],
+      "dai_dien": 6998
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13273,
+        13272,
+        13274,
+        13285
+      ],
+      "dai_dien": 13273
+    }
   ],
   "apartment-in-dark-tone": [
-    {"ten": "Phòng khách", "ids": [6979, 6980, 6981, 6986], "dai_dien": 6981},
-    {"ten": "Bếp & phòng ăn", "ids": [6982, 6983, 6984], "dai_dien": 6984},
-    {"ten": "Hành lang", "ids": [6985, 6987], "dai_dien": 6985}
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        6979,
+        6980,
+        6981,
+        6986
+      ],
+      "dai_dien": 6981
+    },
+    {
+      "ten": "Bếp & phòng ăn",
+      "ids": [
+        6982,
+        6983,
+        6984
+      ],
+      "dai_dien": 6984
+    },
+    {
+      "ten": "Hành lang",
+      "ids": [
+        6985,
+        6987
+      ],
+      "dai_dien": 6985
+    }
+  ],
+  "beaumont-lounge": [
+    {
+      "ten": "Phòng bar/lounge",
+      "ids": [
+        13276,
+        13277
+      ],
+      "dai_dien": 13276
+    },
+    {
+      "ten": "Phòng bar/lounge",
+      "ids": [
+        13275,
+        13280
+      ],
+      "dai_dien": 13275
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13279,
+        13289
+      ],
+      "dai_dien": 13279
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13278
+      ],
+      "dai_dien": 13278
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13281
+      ],
+      "dai_dien": 13281
+    }
+  ],
+  "beauty-clinic-ham-long": [
+    {
+      "ten": "Sảnh chờ",
+      "ids": [
+        13286,
+        13288
+      ],
+      "dai_dien": 13286
+    },
+    {
+      "ten": "Sảnh chờ",
+      "ids": [
+        13284
+      ],
+      "dai_dien": 13284
+    },
+    {
+      "ten": "Sảnh chờ",
+      "ids": [
+        13282
+      ],
+      "dai_dien": 13282
+    }
+  ],
+  "bedroom": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13293,
+        13287,
+        13291
+      ],
+      "dai_dien": 13293
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13283
+      ],
+      "dai_dien": 13283
+    }
+  ],
+  "bedroom-3d-concept": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13290,
+        13292,
+        13297,
+        13294,
+        13295,
+        13296,
+        13299
+      ],
+      "dai_dien": 13290
+    }
+  ],
+  "bedroom-d3-studio": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13300,
+        13298,
+        13301,
+        13303
+      ],
+      "dai_dien": 13300
+    }
+  ],
+  "bright-apartment": [
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13305,
+        13302,
+        13304,
+        13306
+      ],
+      "dai_dien": 13305
+    }
+  ],
+  "classic-kitchen": [
+    {
+      "ten": "Phòng ăn và phòng khách",
+      "ids": [
+        13308,
+        13309
+      ],
+      "dai_dien": 13308
+    }
+  ],
+  "classic-teen-bedroom": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13307,
+        13311
+      ],
+      "dai_dien": 13307
+    }
+  ],
+  "coffee-shop": [
+    {
+      "ten": "Quán cà phê",
+      "ids": [
+        13314,
+        13310,
+        13312,
+        13313,
+        13316
+      ],
+      "dai_dien": 13314
+    }
+  ],
+  "colorful-apartment": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13320,
+        13318,
+        13319,
+        13315,
+        13317,
+        13323,
+        13327
+      ],
+      "dai_dien": 13320
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13322,
+        13325
+      ],
+      "dai_dien": 13322
+    },
+    {
+      "ten": "Phòng làm việc",
+      "ids": [
+        13326,
+        13321,
+        13328,
+        13324
+      ],
+      "dai_dien": 13326
+    }
+  ],
+  "contemporary-villa": [
+    {
+      "ten": "Sảnh vào",
+      "ids": [
+        13336,
+        13329,
+        13337
+      ],
+      "dai_dien": 13336
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13330,
+        13331,
+        13333,
+        13334,
+        13339
+      ],
+      "dai_dien": 13330
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13340,
+        13332,
+        13335,
+        13338
+      ],
+      "dai_dien": 13340
+    }
+  ],
+  "coral-dot": [
+    {
+      "ten": "Phòng",
+      "ids": [
+        13341,
+        13342,
+        13344,
+        13348
+      ],
+      "dai_dien": 13341
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13346,
+        13343,
+        13351
+      ],
+      "dai_dien": 13346
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13347
+      ],
+      "dai_dien": 13347
+    }
+  ],
+  "cosmos-lounge": [
+    {
+      "ten": "Quầy bar",
+      "ids": [
+        13345,
+        13349,
+        13350,
+        13355,
+        13354
+      ],
+      "dai_dien": 13345
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13356,
+        13358
+      ],
+      "dai_dien": 13356
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13357,
+        13352
+      ],
+      "dai_dien": 13357
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13353
+      ],
+      "dai_dien": 13353
+    }
+  ],
+  "d3studio-design": [
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13361,
+        13359,
+        13360,
+        13363,
+        13367
+      ],
+      "dai_dien": 13361
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13364,
+        13362
+      ],
+      "dai_dien": 13364
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13368,
+        13365
+      ],
+      "dai_dien": 13368
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13366,
+        13370
+      ],
+      "dai_dien": 13366
+    }
+  ],
+  "gold": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13376,
+        13372,
+        13374,
+        13373,
+        13369,
+        13371,
+        13375
+      ],
+      "dai_dien": 13376
+    }
+  ],
+  "hd-villa": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13379,
+        13377,
+        13381,
+        13389,
+        13384
+      ],
+      "dai_dien": 13379
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13380
+      ],
+      "dai_dien": 13380
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13385
+      ],
+      "dai_dien": 13385
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13382
+      ],
+      "dai_dien": 13382
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13383
+      ],
+      "dai_dien": 13383
+    }
+  ],
+  "hotel-bedroom": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13387,
+        13391,
+        13386,
+        13388
+      ],
+      "dai_dien": 13387
+    }
+  ],
+  "hotel-deluxe-room": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13390,
+        13400,
+        13402,
+        13393,
+        13394,
+        13395,
+        13396,
+        13397,
+        13398,
+        13401,
+        13392
+      ],
+      "dai_dien": 13390
+    }
+  ],
+  "hotel-double-room": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13403,
+        13399,
+        13404,
+        13405
+      ],
+      "dai_dien": 13403
+    }
+  ],
+  "indochine-apartment": [
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13407,
+        13410,
+        13414
+      ],
+      "dai_dien": 13407
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13416,
+        13417
+      ],
+      "dai_dien": 13416
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13408,
+        13409,
+        13412
+      ],
+      "dai_dien": 13408
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13415,
+        13419
+      ],
+      "dai_dien": 13415
+    },
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13421,
+        13420
+      ],
+      "dai_dien": 13421
+    },
+    {
+      "ten": "Phòng làm việc",
+      "ids": [
+        13411,
+        13413
+      ],
+      "dai_dien": 13411
+    },
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13406,
+        13418
+      ],
+      "dai_dien": 13406
+    }
+  ],
+  "indochine-apartment-2": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13422,
+        13423,
+        13424
+      ],
+      "dai_dien": 13422
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13433,
+        13426,
+        13430,
+        13425
+      ],
+      "dai_dien": 13433
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13428,
+        13427
+      ],
+      "dai_dien": 13428
+    },
+    {
+      "ten": "Phòng làm việc/Phòng sinh hoạt",
+      "ids": [
+        13429,
+        13431
+      ],
+      "dai_dien": 13429
+    },
+    {
+      "ten": "Phòng thờ",
+      "ids": [
+        13432
+      ],
+      "dai_dien": 13432
+    }
+  ],
+  "indochine-apartment-3": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13443,
+        13434,
+        13435,
+        13437
+      ],
+      "dai_dien": 13443
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13438,
+        13436,
+        13439
+      ],
+      "dai_dien": 13438
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13440
+      ],
+      "dai_dien": 13440
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13442,
+        13441,
+        13444,
+        13445
+      ],
+      "dai_dien": 13442
+    }
+  ],
+  "korean-bbq-restaurant": [
+    {
+      "ten": "Khu vực ăn uống chính",
+      "ids": [
+        13446,
+        13447,
+        13448
+      ],
+      "dai_dien": 13446
+    },
+    {
+      "ten": "Khu vực ăn uống chính",
+      "ids": [
+        13449,
+        13454,
+        13457,
+        13458
+      ],
+      "dai_dien": 13449
+    },
+    {
+      "ten": "Quầy bar và khu vực trang trí",
+      "ids": [
+        13451,
+        13452,
+        13455,
+        13450,
+        13453
+      ],
+      "dai_dien": 13451
+    },
+    {
+      "ten": "Quầy bar và khu vực trang trí",
+      "ids": [
+        13456,
+        13461
+      ],
+      "dai_dien": 13456
+    }
+  ],
+  "lam-dong-villa": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13459,
+        13465,
+        13466,
+        13462
+      ],
+      "dai_dien": 13459
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13463,
+        13468,
+        13471,
+        13473,
+        13460
+      ],
+      "dai_dien": 13463
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13467,
+        13469
+      ],
+      "dai_dien": 13467
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13470,
+        13472,
+        13464
+      ],
+      "dai_dien": 13470
+    }
+  ],
+  "linh-nam-apartment": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13478,
+        13477,
+        13480,
+        13474,
+        13476,
+        13475
+      ],
+      "dai_dien": 13478
+    },
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13481,
+        13479
+      ],
+      "dai_dien": 13481
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13484,
+        13487,
+        13482
+      ],
+      "dai_dien": 13484
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13483
+      ],
+      "dai_dien": 13483
+    }
+  ],
+  "luxury-bathroom-wardrobe": [
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        13489,
+        13486,
+        13493
+      ],
+      "dai_dien": 13489
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13485,
+        13491
+      ],
+      "dai_dien": 13485
+    }
+  ],
+  "luxury-bedroom": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13490,
+        13492,
+        13494
+      ],
+      "dai_dien": 13490
+    }
+  ],
+  "luxury-interior": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13502,
+        13497,
+        13503,
+        13504,
+        13513
+      ],
+      "dai_dien": 13502
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13498,
+        13496
+      ],
+      "dai_dien": 13498
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13499,
+        13501
+      ],
+      "dai_dien": 13499
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13500
+      ],
+      "dai_dien": 13500
+    }
+  ],
+  "luxury-living-room": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13508,
+        13512,
+        13507,
+        13505
+      ],
+      "dai_dien": 13508
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13510,
+        13506
+      ],
+      "dai_dien": 13510
+    },
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13509,
+        13511
+      ],
+      "dai_dien": 13509
+    }
+  ],
+  "luxy-lounge": [
+    {
+      "ten": "Quầy bar",
+      "ids": [
+        13514,
+        13515,
+        13518,
+        13519,
+        13520,
+        13529,
+        13516,
+        13517
+      ],
+      "dai_dien": 13514
+    }
+  ],
+  "minimalism-apartment": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13525,
+        13521,
+        13522,
+        13524
+      ],
+      "dai_dien": 13525
+    },
+    {
+      "ten": "Phòng âm nhạc",
+      "ids": [
+        13532,
+        13526,
+        13523,
+        13527,
+        13533
+      ],
+      "dai_dien": 13532
+    },
+    {
+      "ten": "Hành lang",
+      "ids": [
+        13531,
+        13528
+      ],
+      "dai_dien": 13531
+    }
+  ],
+  "minimalism-apartment-2": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13536,
+        13537,
+        13535
+      ],
+      "dai_dien": 13536
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13530
+      ],
+      "dai_dien": 13530
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13539,
+        13538
+      ],
+      "dai_dien": 13539
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13543,
+        13541,
+        13544
+      ],
+      "dai_dien": 13543
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13534
+      ],
+      "dai_dien": 13534
+    }
+  ],
+  "minimalism-apartment-3": [
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13546,
+        13542
+      ],
+      "dai_dien": 13546
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13545
+      ],
+      "dai_dien": 13545
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13540
+      ],
+      "dai_dien": 13540
+    }
+  ],
+  "modern-classic-apartment": [
+    {
+      "ten": "Phòng",
+      "ids": [
+        13547,
+        13549,
+        13552
+      ],
+      "dai_dien": 13547
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13550,
+        13548,
+        13551
+      ],
+      "dai_dien": 13550
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13555,
+        13553
+      ],
+      "dai_dien": 13555
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13557,
+        13558,
+        13570,
+        13554
+      ],
+      "dai_dien": 13557
+    }
+  ],
+  "modern-classic-villa": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13559,
+        13561,
+        13564,
+        13566
+      ],
+      "dai_dien": 13559
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13560,
+        13563,
+        13556
+      ],
+      "dai_dien": 13560
+    }
+  ],
+  "modern-farmhouse": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13572,
+        13565,
+        13571,
+        13577,
+        13562,
+        13574
+      ],
+      "dai_dien": 13572
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13567,
+        13573,
+        13578
+      ],
+      "dai_dien": 13567
+    },
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13569,
+        13568
+      ],
+      "dai_dien": 13569
+    }
+  ],
+  "modern-kitchen": [
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13575,
+        13576,
+        13581,
+        13579,
+        13582
+      ],
+      "dai_dien": 13575
+    }
+  ],
+  "neo-classic": [
+    {
+      "ten": "Phòng",
+      "ids": [
+        13580,
+        13584,
+        13583,
+        13586
+      ],
+      "dai_dien": 13580
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13588,
+        13587,
+        13591
+      ],
+      "dai_dien": 13588
+    }
+  ],
+  "neoclassic-apartment": [
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13593,
+        13595,
+        13596
+      ],
+      "dai_dien": 13593
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13594,
+        13611,
+        13590,
+        13592
+      ],
+      "dai_dien": 13594
+    },
+    {
+      "ten": "Phòng ăn",
+      "ids": [
+        13589,
+        13585
+      ],
+      "dai_dien": 13589
+    }
+  ],
+  "nov-apartment": [
+    {
+      "ten": "Phòng khách và phòng ăn",
+      "ids": [
+        13599,
+        13597,
+        13602,
+        13598,
+        13600,
+        13606
+      ],
+      "dai_dien": 13599
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13603,
+        13601,
+        13604
+      ],
+      "dai_dien": 13603
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13607
+      ],
+      "dai_dien": 13607
+    }
+  ],
+  "sauna-bathroom": [
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        13605,
+        13608
+      ],
+      "dai_dien": 13605
+    }
+  ],
+  "scandinavian-apartment": [
+    {
+      "ten": "Phòng khách và bếp",
+      "ids": [
+        13610,
+        13609,
+        13616
+      ],
+      "dai_dien": 13610
+    }
+  ],
+  "scandinavian-apartment-hanoi": [
+    {
+      "ten": "Phòng khách và bếp",
+      "ids": [
+        13613,
+        13614,
+        13612,
+        13621
+      ],
+      "dai_dien": 13613
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13615,
+        13617,
+        13618
+      ],
+      "dai_dien": 13615
+    }
+  ],
+  "small-apartment": [
+    {
+      "ten": "Phòng ăn và Bếp",
+      "ids": [
+        13625,
+        13629,
+        13620,
+        13623,
+        13627,
+        13619
+      ],
+      "dai_dien": 13625
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13630,
+        13628,
+        13626,
+        13631,
+        13642,
+        13633
+      ],
+      "dai_dien": 13630
+    },
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        13632,
+        13634
+      ],
+      "dai_dien": 13632
+    },
+    {
+      "ten": "Phòng làm việc/Phòng khác",
+      "ids": [
+        13624
+      ],
+      "dai_dien": 13624
+    },
+    {
+      "ten": "Phòng thay đồ/Hành lang",
+      "ids": [
+        13622
+      ],
+      "dai_dien": 13622
+    }
+  ],
+  "small-apartment-hanoi": [
+    {
+      "ten": "Phòng ăn và phòng khách",
+      "ids": [
+        13641,
+        13635,
+        13636,
+        13638
+      ],
+      "dai_dien": 13641
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13637
+      ],
+      "dai_dien": 13637
+    }
+  ],
+  "spa-wellness-hanoi": [
+    {
+      "ten": "Phòng",
+      "ids": [
+        13639,
+        13644
+      ],
+      "dai_dien": 13639
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13643,
+        13646
+      ],
+      "dai_dien": 13643
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13648,
+        13647
+      ],
+      "dai_dien": 13648
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13640
+      ],
+      "dai_dien": 13640
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13645
+      ],
+      "dai_dien": 13645
+    }
+  ],
+  "studio-apartment-chill-time": [
+    {
+      "ten": "Phòng",
+      "ids": [
+        13651,
+        13649,
+        13652,
+        13657
+      ],
+      "dai_dien": 13651
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13656,
+        13658,
+        13659,
+        13660
+      ],
+      "dai_dien": 13656
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13653,
+        13654,
+        13655,
+        13650
+      ],
+      "dai_dien": 13653
+    }
+  ],
+  "taiwan-interior": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13662,
+        13667,
+        13661,
+        13668,
+        13664
+      ],
+      "dai_dien": 13662
+    },
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13663
+      ],
+      "dai_dien": 13663
+    },
+    {
+      "ten": "Phòng bếp",
+      "ids": [
+        13665,
+        13666
+      ],
+      "dai_dien": 13665
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13673,
+        13672,
+        13670,
+        13669
+      ],
+      "dai_dien": 13673
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13671
+      ],
+      "dai_dien": 13671
+    },
+    {
+      "ten": "Phòng làm việc/Phòng đa năng",
+      "ids": [
+        13677,
+        13678
+      ],
+      "dai_dien": 13677
+    },
+    {
+      "ten": "Phòng làm việc/Phòng đa năng",
+      "ids": [
+        13676
+      ],
+      "dai_dien": 13676
+    }
+  ],
+  "uri-lounge": [
+    {
+      "ten": "Quầy bar và khu vực ngồi",
+      "ids": [
+        13674,
+        13675,
+        13679,
+        13680,
+        13681,
+        13683,
+        13689
+      ],
+      "dai_dien": 13674
+    }
+  ],
+  "vinhomes-gardenia": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13687,
+        13685,
+        13686,
+        13682,
+        13684,
+        13688,
+        13690
+      ],
+      "dai_dien": 13687
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13694,
+        13691,
+        13692,
+        13695,
+        13698,
+        13693
+      ],
+      "dai_dien": 13694
+    },
+    {
+      "ten": "Phòng ngủ",
+      "ids": [
+        13697,
+        13696
+      ],
+      "dai_dien": 13697
+    },
+    {
+      "ten": "Phòng tắm",
+      "ids": [
+        13704,
+        13699,
+        13701
+      ],
+      "dai_dien": 13704
+    }
+  ],
+  "vinhomes-hai-phong": [
+    {
+      "ten": "Phòng khách",
+      "ids": [
+        13705,
+        13702,
+        13707,
+        13703,
+        13706,
+        13700,
+        13709
+      ],
+      "dai_dien": 13705
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13708
+      ],
+      "dai_dien": 13708
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13715
+      ],
+      "dai_dien": 13715
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13714,
+        13713,
+        13716
+      ],
+      "dai_dien": 13714
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13711,
+        13712,
+        13710
+      ],
+      "dai_dien": 13711
+    },
+    {
+      "ten": "Phòng",
+      "ids": [
+        13718,
+        13729,
+        13717
+      ],
+      "dai_dien": 13718
+    }
+  ],
+  "zeus-lounge": [
+    {
+      "ten": "Phòng bar/lounge",
+      "ids": [
+        13726,
+        13719,
+        13720,
+        13721,
+        13722,
+        13723,
+        13724,
+        13725,
+        13727,
+        13728,
+        13730,
+        13731,
+        13732,
+        13733,
+        13734
+      ],
+      "dai_dien": 13726
+    }
   ]
 }

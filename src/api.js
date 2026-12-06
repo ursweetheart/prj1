@@ -351,7 +351,8 @@ export function takeSimilarPick(id) { // -> the source space when `id` was one o
 // QT-01; 'cleared' = the client allowed publishing the photos
 export const NEXT_STATUS = { draft: 'editing', editing: 'in_review', in_review: 'approved', approved: 'cleared', cleared: 'published' }
 export const STATUS_VI = { draft: 'Nháp', editing: 'Chờ biên tập', in_review: 'Chờ duyệt', approved: 'Đã duyệt', cleared: 'Đã xác nhận quyền', published: 'Đã đăng',
-  noi_bo: 'Lưu nội bộ' } // noi_bo: the client refused publishing; final, never public (review-return-reject)
+  noi_bo: 'Lưu nội bộ', loai_bo: 'Đã loại bỏ' } // noi_bo: the client refused publishing; final, never public (review-return-reject)
+// loai_bo: a draft uploaded by mistake, kept and restorable (discard-draft-photos)
 // backward paths, lead architect / admin, always with a reason (5-500 characters); all or nothing
 export const RETURNABLE = ['editing', 'in_review', 'approved', 'cleared']
 export const returnSpaces = (ids, lyDo) => request('POST', '/spaces/return', { body: { space_ids: ids, ly_do: lyDo } })
@@ -359,6 +360,9 @@ export const keepInternal = (ids, lyDo) => request('POST', '/spaces/keep-interna
 export const reopenSpaces = (ids, lyDo) => request('POST', '/spaces/reopen', { body: { space_ids: ids, ly_do: lyDo } })
 /* unpublish-photos: published -> draft (to fix) or noi_bo (the client withdrew consent), always with a reason */
 export const unpublishSpaces = (ids, lyDo, giuNoiBo = false) => request('POST', '/spaces/unpublish', { body: { space_ids: ids, ly_do: lyDo, giu_noi_bo: giuNoiBo } })
+/* discard-draft-photos: any staff member, draft <-> loai_bo, always with a reason */
+export const discardSpaces = (ids, lyDo) => request('POST', '/spaces/discard', { body: { space_ids: ids, ly_do: lyDo } })
+export const restoreSpaces = (ids, lyDo) => request('POST', '/spaces/restore', { body: { space_ids: ids, ly_do: lyDo } })
 export const EDITORS = [...STAFF, 'content'] // content may only edit caption / alt text of spaces in review
 
 export const listSpaces = (params = {}) => get('/spaces', { limit: 200, ...params })

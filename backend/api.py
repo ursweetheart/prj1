@@ -603,9 +603,12 @@ BACK = {  # action: (allowed source statuses, target status, reason kind, log ac
     # unpublish-photos: a published photo taken down, to fix it (draft) or because the client withdrew consent (noi_bo)
     "unpublish": ({"published"}, "draft", "go_xuong", "unpublish"),
     "unpublish_internal": ({"published"}, "noi_bo", "go_noi_bo", "unpublish"),
+    # discard-draft-photos: a draft uploaded by mistake leaves the queue (nothing deleted) and can be restored
+    "discard": ({"draft"}, "loai_bo", "loai_bo", "discard"),
+    "restore": ({"loai_bo"}, "draft", "khoi_phuc", "restore"),
 }
 STATUS_VI = {"draft": "Nháp", "editing": "Chờ biên tập", "in_review": "Chờ duyệt", "approved": "Đã duyệt", "cleared": "Đã xác nhận quyền",
-             "published": "Đã đăng", "noi_bo": "Lưu nội bộ"}
+             "published": "Đã đăng", "noi_bo": "Lưu nội bộ", "loai_bo": "Đã loại bỏ"}
 
 
 class MoveBack(BaseModel):
@@ -668,6 +671,18 @@ class Unpublish(MoveBack):
 def unpublish_spaces(body: Unpublish, tasks: BackgroundTasks, user=Depends(require(*APPROVERS))):
     """"Gỡ khỏi website": published -> draft or noi_bo, with a reason; separate from "Trả về nháp" on purpose."""
     return _move_back("unpublish_internal" if body.giu_noi_bo else "unpublish", body, user, tasks)
+
+
+@app.post("/spaces/discard")
+def discard_spaces(body: MoveBack, tasks: BackgroundTasks, user=Depends(require(*STAFF))):
+    """"Loại bỏ": draft -> loai_bo, for the architect who uploaded by mistake; kept, never public, undone by restore."""
+    return _move_back("discard", body, user, tasks)
+
+
+@app.post("/spaces/restore")
+def restore_spaces(body: MoveBack, tasks: BackgroundTasks, user=Depends(require(*STAFF))):
+    """"Khôi phục": loai_bo -> draft."""
+    return _move_back("restore", body, user, tasks)
 
 
 AI_DIMS = {"khong_gian", "phong_cach", "tong_mau", "vat_lieu"}  # mirrored from space columns by sync_ai_tags

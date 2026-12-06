@@ -12,8 +12,9 @@ from pathlib import Path
 import requests
 
 LOCATION = os.getenv("VERTEX_LOCATION", "asia-southeast1")  # embeddings
-# Gemini 2.5 is closed to new projects; 3 Flash is served only from the global endpoint
-GEN_MODEL = os.getenv("VERTEX_GEN_MODEL", "gemini-3-flash-preview")
+# Gemini 2.5 is closed to new projects and Gemini 3+ needs a paid (not free-trial) billing account; Gemma 4 (open model,
+# served by Vertex on the global endpoint) works on the trial. Set VERTEX_GEN_MODEL=gemini-3-flash-preview after upgrading.
+GEN_MODEL = os.getenv("VERTEX_GEN_MODEL", "gemma-4-26b-a4b-it-maas")
 GEN_LOCATION = os.getenv("VERTEX_GEN_LOCATION", "global")
 EMBED_MODEL = os.getenv("VERTEX_EMBED_MODEL", "text-multilingual-embedding-002")
 EMBED_DIM = 768
