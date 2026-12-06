@@ -170,3 +170,17 @@ describe('projectFilterParams', () => {
     expect(projectFilterParams({}, [], 'moi_nhat')).toEqual([])
   })
 })
+
+describe('mayEdit (stage-scoped-editing)', () => {
+  it('opens each group only at its stage, to its roles; admin everywhere', async () => {
+    const { mayEdit } = await load()
+    expect(mayEdit('draft', 'chu', 'architect')).toBe(true)
+    expect(mayEdit('draft', 'chu', 'content')).toBe(false)
+    expect(mayEdit('editing', 'chu', 'architect')).toBe(true)
+    expect(mayEdit('editing', 'nhan', 'lead_architect')).toBe(false)
+    expect(mayEdit('in_review', 'nhan', 'architect')).toBe(false)
+    expect(mayEdit('published', 'chu', 'lead_architect')).toBe(false)
+    expect(mayEdit('published', 'nhan', 'admin')).toBe(true)
+    expect(mayEdit('draft', 'nhan', undefined)).toBe(false)
+  })
+})

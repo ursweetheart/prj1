@@ -198,6 +198,7 @@ def _dim_id(conn, dim) -> int:
     return row["id"] if isinstance(row, dict) else row[0]
 
 
+# accept / map_to are vocabulary decisions: they update the waiting photos at any stage (exempt from stage-scoped-editing)
 def accept(conn, user, cid, ten: str, mo_ta=None, syn=None) -> dict:
     """Create the value (taxonomy log included; 409 if its code exists) and move the waiting photos to it."""
     from pipeline import taxonomy_admin as ta

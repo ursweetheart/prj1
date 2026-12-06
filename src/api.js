@@ -124,6 +124,14 @@ export async function register(email, password, ho_ten = '') {
 }
 export const logout = () => setToken(null)
 export const hasRole = roles => !!session.user && roles.includes(session.user.role)
+// stage-scoped-editing, mirror of api.EDIT_RULES: nhan = labels, materials, hotspots, new values; chu = caption, alt text
+export const EDIT_RULES = {
+  draft: { nhan: ['architect', 'lead_architect'], chu: ['architect', 'lead_architect'] },
+  editing: { chu: ['content', 'architect', 'lead_architect'] },
+  in_review: { nhan: ['lead_architect'], chu: ['content', 'lead_architect'] }
+}
+export const mayEdit = (status, group, role = session.user?.role) =>
+  role === 'admin' || !!EDIT_RULES[status]?.[group]?.includes(role)
 
 export const imageUrl = path => ORIGIN + '/images/' + encodeURI(path)
 export const spaceLabel = type => SPACE_VI[type] || 'Không gian'

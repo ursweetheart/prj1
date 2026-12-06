@@ -34,7 +34,7 @@ def test_content_role_edits_text_and_sends_editing_to_review(as_role, drafts):
     assert client.patch(f"/spaces/{sid}", headers=content, json={"caption": "x"}).status_code == 403  # still a draft
     client.patch(f"/spaces/{sid}", headers=lead, json={"advance": True})  # -> "Chờ biên tập" (publishing-workflow)
     assert client.patch(f"/spaces/{sid}", headers=content, json={"caption": "Biên tập"}).json()["caption"] == "Biên tập"
-    assert client.patch(f"/spaces/{sid}", headers=content, json={"design_style": "Japandi"}).status_code == 403
+    assert client.patch(f"/spaces/{sid}", headers=content, json={"design_style": "Japandi"}).status_code == 409  # labels closed in "Chờ biên tập"
     assert client.patch(f"/spaces/{sid}", headers=content, json={"advance": True}).json()["review_status"] == "in_review"
     assert client.patch(f"/spaces/{sid}", headers=content, json={"caption": "Sửa thêm"}).status_code == 200  # still in review
     assert client.patch(f"/spaces/{sid}", headers=content, json={"advance": True}).status_code == 403  # only approvers approve
