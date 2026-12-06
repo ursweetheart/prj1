@@ -30,7 +30,7 @@ Nhiệm vụ của bạn là phân tích ảnh không gian nội thất kết h�
 {phong_cach}
 
 3. VẬT LIỆU CHỦ ĐẠO & MÔ TẢ CHẤT LIỆU (materials & materials_description):
-   - materials: Danh sách 2-5 vật liệu chính nhìn thấy trong ảnh.
+   - materials: Danh sách 2-5 vật liệu chính nhìn thấy trong ảnh, viết bằng tiếng Việt có dấu, chữ thường, các từ cách nhau bằng dấu cách (ví dụ "gỗ óc chó", "đá marble", "kim loại mạ"); KHÔNG viết dạng mã, không dấu gạch dưới, không bỏ dấu (sai: "go_oc_cho", "da_marble", "kinh").
    - materials_description: Đoạn văn tiếng Việt (40-80 từ) phân tích chuyên sâu về cách các chất liệu (gỗ tự nhiên, đá marble, mây tre đan, da, kim loại mạ, vải dệt, kính...) được ứng dụng, hoàn thiện bề mặt và phối hợp để tôn vinh vẻ đẹp của không gian.
 
 4. SEO METADATA:

@@ -38,7 +38,7 @@
             <p class="sv-label">Món đồ trong ảnh</p>
             <button class="btn btn-secondary btn-sm sv-spots" type="button" :aria-pressed="String(showSpots)" @click="showSpots = !showSpots">
               <Icon :name="showSpots ? 'close' : 'plus'" size="16" />
-              {{ showSpots ? 'Ẩn điểm đánh dấu' : 'Hiện điểm đánh dấu' }} ({{ hotspots.length }})
+              {{ showSpots ? 'Ẩn hotspot' : 'Hiện hotspot' }} ({{ hotspots.length }})
             </button>
           </div>
           <div v-if="space.materials?.length">

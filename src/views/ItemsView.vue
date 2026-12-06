@@ -3,7 +3,7 @@
     <p class="eyebrow">Quản trị</p>
     <h1 class="h-2" style="margin-top:10px">Thư viện món đồ</h1>
     <p class="lead" style="margin-top:10px">
-      Món đồ và vật liệu dùng để gắn điểm nóng trên ảnh. Khách chỉ thấy tên điểm; nhà cung cấp và ghi chú chỉ nội bộ.
+      Món đồ và vật liệu dùng để gắn hotspot trên ảnh. Khách chỉ thấy tên điểm; nhà cung cấp và ghi chú chỉ nội bộ.
     </p>
 
     <div class="it-bar">
@@ -15,7 +15,7 @@
     <p v-if="error" class="small" style="margin-top:12px;color:var(--danger)" role="alert">{{ error }}</p>
     <p v-else-if="!rows" class="small" style="margin-top:20px">Đang tải…</p>
     <p v-else-if="!rows.length" class="small" style="margin-top:20px">
-      Chưa có món đồ nào. Tạo món đồ khi gắn điểm nóng ở trang Duyệt.
+      Chưa có món đồ nào. Tạo món đồ khi gắn hotspot ở trang Duyệt.
     </p>
 
     <div v-else class="it-list" role="table" aria-label="Món đồ">
@@ -38,7 +38,7 @@
           <button type="button" class="btn btn-ghost" :aria-label="'Xoá ' + it.ten" @click="remove(it)">Xoá</button>
         </span>
         <div v-if="inUse.id === it.id" class="it-inuse" role="alert">
-          <p class="small" style="margin:0">Đang dùng ở {{ inUse.n }} ảnh, chưa xoá được. Gỡ món đồ khỏi các điểm nóng trước:</p>
+          <p class="small" style="margin:0">Đang dùng ở {{ inUse.n }} ảnh, chưa xoá được. Gỡ món đồ khỏi các hotspot trước:</p>
           <ul class="it-photos">
             <li v-for="s in inUse.spaces" :key="s.id">
               <router-link :to="'/khong-gian/' + s.id">#{{ s.id }} {{ s.relative_path }}</router-link>

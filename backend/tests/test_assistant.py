@@ -194,7 +194,7 @@ def test_small_talk_and_handoff_have_no_projects():
 
 
 # ── seq-3 RAG: a matched entry is used to answer the question itself, not pasted as it is ──────────────────────────
-def test_kb_answer_is_drafted_from_the_entries_and_falls_back_to_the_entry(monkeypatch):
+def test_kb_answer_is_drafted_from_the_entries_refused_is_not_said_and_an_outage_says_the_entry(monkeypatch):
     from pipeline import assistant, vertex
     q = "Phong cách Japandi hợp với căn hộ nhỏ không?"
     hits = assistant.retrieve(q)
@@ -213,7 +213,9 @@ def test_kb_answer_is_drafted_from_the_entries_and_falls_back_to_the_entry(monke
     assert [s["id"] for s in r["sources"]] == [hits[0][0]]  # only the entry the answer used is named as a source
 
     monkeypatch.setattr(vertex, "generate", lambda parts, **kw: ({"answerable": False}, {}))
-    assert assistant.respond(q)["answer"] == hits[0][3]  # the model can't: the best entry, as before
+    monkeypatch.setattr(assistant.leads, "create_lead", lambda *a, **k: None)
+    refused = assistant.respond(q)  # the model says the entries don't answer it: never the raw entry (off-topic-guard)
+    assert refused["answer"] != hits[0][3] and not refused["answered"] and refused["sources"] == []
 
     def broken(parts, **kw):
         raise TimeoutError("vertex down")
@@ -242,7 +244,7 @@ def test_a_faq_answer_gets_no_project_cards_even_when_it_names_a_project_type(mo
 
 def test_the_call_back_line_is_not_added_when_the_answer_already_asks_for_a_contact(monkeypatch):
     from pipeline import assistant, vertex
-    monkeypatch.setattr(vertex, "available", lambda: True)
+    monkeypatch.setattr(vertex, "available", lambda: False)  # the entry is said as it is only when the model can't be asked
     monkeypatch.setattr(assistant.leads, "create_lead", lambda *a, **k: 1)
     entry = (1, "faq", "Đặt lịch tư vấn", "Buổi tư vấn kéo dài 45 phút. Để lại số điện thoại để kiến trúc sư xác nhận lịch.", 0.95)
     monkeypatch.setattr(assistant, "retrieve", lambda q, k=3: [entry])

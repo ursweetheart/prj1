@@ -5,7 +5,7 @@
       <option value="">Không gắn dịch vụ</option>
       <option v-for="s in services" :key="s.id" :value="s.id">{{ s.title }}{{ s.trang_thai === 'dang_dung' ? '' : ' (chưa dùng)' }}</option>
     </select>
-    <span class="small">Gói dịch vụ trong kho tri thức mà món đồ thuộc về. Thẻ điểm nóng của khách vẫn chỉ hiện tên.</span>
+    <span class="small">Gói dịch vụ trong kho tri thức mà món đồ thuộc về. Thẻ hotspot của khách vẫn chỉ hiện tên.</span>
   </label>
 </template>
 

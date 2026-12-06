@@ -36,9 +36,13 @@
   - see it on "Đã loại bỏ" with the reason;
   - restore it and see it back in "Nháp".
 
-## 4. Report
+## 4. Discard from Lưu nội bộ
 
-- [x] 4.1 In `docs/bao-cao/chapters/03-chuong2.tex` add the alternative flow "1a. Ảnh tải nhầm: KTS chọn Loại bỏ kèm lý do; ảnh sang Đã loại bỏ, có thể Khôi phục về Nháp." to the UC14 table; rebuild with `latexmk -g main.tex` and verify 0 errors, then copy `build/main.pdf` to `Bao-cao-Project1-D3-Studio.pdf`
+- [x] 4.1 `discard` also accepts `noi_bo`, for lead architects and admins only (`APPROVER_SOURCES` in `_move_back`, 403 for others, all or nothing); a "Loại bỏ" button on "Lưu nội bộ" cards next to "Mở lại"; dialog and notice say "Loại bỏ" without "tải nhầm"; verified by `test_internal_photo_discarded_by_lead_only`
+
+## 5. Report
+
+- [x] 5.1 In `docs/bao-cao/chapters/03-chuong2.tex` add the alternative flow "1a. Ảnh tải nhầm: KTS chọn Loại bỏ kèm lý do; ảnh sang Đã loại bỏ, có thể Khôi phục về Nháp." to the UC14 table; rebuild with `latexmk -g main.tex` and verify 0 errors, then copy `build/main.pdf` to `Bao-cao-Project1-D3-Studio.pdf`
 
 ## Workflow follow-up
 

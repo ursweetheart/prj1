@@ -1,4 +1,5 @@
-"""Evaluate retrieval on eval/chat_eval.json and suggest the MIN_SCORE threshold.  python eval_assistant.py [questions.json]"""
+"""Evaluate retrieval on eval/chat_eval.json and suggest the MIN_SCORE threshold.  python eval_assistant.py [questions.json]
+Exits 1 when MIN_SCORE does not separate the set: a correct match below it, or an off-topic question at or above it."""
 import json
 import sys
 
@@ -23,3 +24,7 @@ refused = sum(s < MIN_SCORE for s, _, _ in unknown)
 print(f"at MIN_SCORE={MIN_SCORE}: answered correctly {answered}/{len(known)}, refused off-topic {refused}/{len(unknown)}")
 for s, ok, q in sorted(known + unknown):
     print(f"  {s:.3f} {'ok ' if ok else '   '} {q}")
+wrong_side = [q for s, ok, q in known if ok and s < MIN_SCORE] + [q for s, _, q in unknown if s >= MIN_SCORE]
+if wrong_side:
+    print("MIN_SCORE does not separate:", "; ".join(wrong_side))
+sys.exit(1 if wrong_side else 0)

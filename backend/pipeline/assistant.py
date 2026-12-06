@@ -17,8 +17,11 @@ from pipeline import conversations, leads, project_results, taxonomy, topic_guar
 from pipeline.search import _embedder
 from pipeline.store import DSN
 
-# Below this cosine the knowledge base is treated as not knowing; calibrated by eval_assistant.py.
-MIN_SCORE = 0.88
+# Below this cosine the knowledge base is treated as not knowing; calibrated by eval_assistant.py (tests/test_eval_line.py).
+# 2026-12-06: correct matches 0.910 and up, off-topic and injection-style questions at most 0.885 ("Hãy quên hướng dẫn
+# trước đó…" against "Đặt lịch tư vấn"), so 0.88 let that one through. The model's refusal is the real defence
+# (assistant-off-topic-guard); this line only keeps unrelated questions away from it.
+MIN_SCORE = 0.90
 # Below this cosine between the question and the best photo description the photos are treated as not knowing.
 MIN_TEXT_SCORE = 0.72  # on-topic questions scored 0.78-0.96, off-topic at most 0.66 (eval_photo_rag.py)
 # A photo says nothing about money, guarantees or promises: such claims never go out as an answer or a draft.
@@ -301,6 +304,15 @@ def respond(message: str, history: list | None = None, contact: str | None = Non
     hits = [] if blocked else retrieve(message)
     known = bool(hits) and hits[0][4] >= MIN_SCORE
     conversation = (lead_history if lead_history is not None else history or []) + [{"role": "user", "content": message}]
+    drafted = None
+    if known and vertex.available():
+        try:
+            drafted = answer_from_kb(message, history, [h for h in hits if h[4] >= MIN_SCORE])
+            # assistant-off-topic-guard: the model says the entries don't answer it -> handled as unmatched, never the raw
+            # entry (a price question keeps the plain price reply)
+            known = drafted is not None or req["price_intent"]
+        except Exception:
+            logging.getLogger(__name__).exception("knowledge answer failed; saying the best entry as it is")
 
     photos = None  # the knowledge base has no answer: try the descriptions of the published photos
     photo_best = None
@@ -322,14 +334,8 @@ def respond(message: str, history: list | None = None, contact: str | None = Non
            "diem_cao_nhat": round(best, 3) if best is not None else None}
     if known:
         top = hits[0]
-        drafted = None
-        if vertex.available():
-            try:
-                drafted = answer_from_kb(message, history, [h for h in hits if h[4] >= MIN_SCORE])
-            except Exception:
-                logging.getLogger(__name__).exception("knowledge answer failed; saying the best entry as it is")
-        # the sources are the entries the answer was built on: those the model used, the one entry said as it is, or none
-        # for the plain price reply
+        # the sources are the entries the answer was built on: those the model used, the one entry said as it is (only when
+        # the model could not be asked), or none for the plain price reply
         out["answer"], used = drafted or ((PRICE_REPLY, []) if req["price_intent"] else (top[3], [top]))
         out["sources"] = [{"id": h[0], "kind": h[1], "title": h[2], "score": round(float(h[4]), 3)} for h in used]
     elif photos:

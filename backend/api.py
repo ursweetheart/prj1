@@ -29,7 +29,7 @@ from psycopg.errors import UniqueViolation
 from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
 
 import auth
-from pipeline import (behaviour, explain, home_suggestions, hours, project_filter, image_sizes, intake, space_knowledge, label_feedback, rollup, bo_suu_tap, conversations, discovery, estimate, items, knowledge, leads, notify, project_stats, quiz, taxonomy, taxonomy_admin,
+from pipeline import (behaviour, materials, explain, home_suggestions, hours, project_filter, image_sizes, intake, space_knowledge, label_feedback, rollup, bo_suu_tap, conversations, discovery, estimate, items, knowledge, leads, notify, project_stats, quiz, taxonomy, taxonomy_admin,
                       topic_guard, trends, value_suggest, vertex, weekly_report)
 from pipeline.assistant import KB_KINDS, respond, with_services
 from auth import APPROVERS, ROLES, STAFF, optional_user, require
@@ -517,9 +517,9 @@ def review(space_id: int, body: Review, tasks: BackgroundTasks, user=Depends(req
     _check_value("khong_gian", "space_type", body.space_type)
     _check_value("phong_cach", "design_style", body.design_style)
     sent = {k: v for k, v in body.model_dump(include=set(EDITABLE)).items() if v is not None}
-    if "materials" in sent:
-        sent["materials"] = [m.strip() for m in sent["materials"] if m.strip()]
     with _db() as c:
+        if "materials" in sent:  # normalize-material-names: before the compare, so "kinh" over "kính" is no change
+            sent["materials"] = materials.normalize(sent["materials"], c)
         row = c.execute("SELECT review_status, space_type, design_style, caption, alt_text, materials, hotspots "
                         "FROM space WHERE id=%s FOR UPDATE", (space_id,)).fetchone()
         if not row:
@@ -636,7 +636,7 @@ BACK = {  # action: (allowed source statuses, target status, reason kind, log ac
     "unpublish": ({"published"}, "draft", "go_xuong", "unpublish"),
     "unpublish_internal": ({"published"}, "noi_bo", "go_noi_bo", "unpublish"),
     # discard-draft-photos: a draft uploaded by mistake leaves the queue (nothing deleted) and can be restored
-    "discard": ({"draft"}, "loai_bo", "loai_bo", "discard"),
+    "discard": ({"draft", "noi_bo"}, "loai_bo", "loai_bo", "discard"),
     "restore": ({"loai_bo"}, "draft", "khoi_phuc", "restore"),
 }
 STATUS_VI = {"draft": "Nháp", "editing": "Chờ biên tập", "in_review": "Chờ duyệt", "approved": "Đã duyệt", "cleared": "Đã xác nhận quyền",
@@ -656,6 +656,9 @@ class MoveBack(BaseModel):
         return v
 
 
+APPROVER_SOURCES = {"discard": {"noi_bo"}}  # architects discard their own drafts; "Lưu nội bộ" belongs to the lead architect
+
+
 def _move_back(action: str, body: MoveBack, user, tasks: BackgroundTasks) -> dict:
     """All or nothing, like /spaces/advance: one photo in the wrong status rolls the whole selection back."""
     sources, target, kind, log_action = BACK[action]
@@ -666,6 +669,9 @@ def _move_back(action: str, body: MoveBack, user, tasks: BackgroundTasks) -> dic
             raise HTTPException(404, f"space {min(missing)} not found")
         if bad := next((r for r in rows if r["review_status"] not in sources), None):
             raise HTTPException(409, f"space {bad['id']}: không thể từ «{STATUS_VI.get(bad['review_status'], bad['review_status'])}»")
+        if user["role"] not in APPROVERS and (
+                bad := next((r for r in rows if r["review_status"] in APPROVER_SOURCES.get(action, ())), None)):
+            raise HTTPException(403, f"space {bad['id']}: chỉ KTS trưởng xử lý ảnh «{STATUS_VI[bad['review_status']]}»")
         shown = {"loai": kind, "ly_do": body.ly_do, "boi": user["email"], "luc": c.execute("SELECT now()").fetchone()["now"].isoformat()}
         for r in rows:
             c.execute("UPDATE space SET review_status=%s, ly_do_duyet=%s WHERE id=%s", (target, Jsonb(shown), r["id"]))
@@ -707,7 +713,7 @@ def unpublish_spaces(body: Unpublish, tasks: BackgroundTasks, user=Depends(requi
 
 @app.post("/spaces/discard")
 def discard_spaces(body: MoveBack, tasks: BackgroundTasks, user=Depends(require(*STAFF))):
-    """"Loại bỏ": draft -> loai_bo, for the architect who uploaded by mistake; kept, never public, undone by restore."""
+    """"Loại bỏ": draft (any staff) or noi_bo (lead architect, admin) -> loai_bo; kept, never public, undone by restore."""
     return _move_back("discard", body, user, tasks)
 
 

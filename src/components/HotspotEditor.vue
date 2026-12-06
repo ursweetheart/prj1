@@ -95,7 +95,7 @@
 
     <p v-if="error" class="field-err" role="alert">{{ error }}</p>
     <div class="row g10">
-      <button class="btn btn-primary" type="button" :disabled="busy" @click="save">{{ busy ? 'Đang lưu…' : 'Lưu điểm nóng' }}</button>
+      <button class="btn btn-primary" type="button" :disabled="busy" @click="save">{{ busy ? 'Đang lưu…' : 'Lưu hotspot' }}</button>
       <button class="btn btn-ghost" type="button" @click="$emit('close')">Đóng</button>
     </div>
   </div>
