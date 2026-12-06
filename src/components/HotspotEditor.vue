@@ -6,7 +6,7 @@
     <div ref="stage" class="he-stage" @pointerdown="onStagePointer">
       <img :src="src" alt="" draggable="false">
       <!-- seq-14 b9: the detector's suggestions, dashed until accepted -->
-      <span v-for="g in suggestions" :key="'g' + g.key" class="he-sugg" aria-hidden="true"
+      <span v-for="g in (showBoxes ? suggestions : [])" :key="'g' + g.key" class="he-sugg" aria-hidden="true"
             :style="{ left: g.bbox.x_min * 100 + '%', top: g.bbox.y_min * 100 + '%',
                       width: (g.bbox.x_max - g.bbox.x_min) * 100 + '%', height: (g.bbox.y_max - g.bbox.y_min) * 100 + '%' }">
         <span class="he-sugg-label">{{ g.label_vi }} · {{ Math.round(g.confidence * 100) }}%</span>
@@ -23,6 +23,9 @@
       <button type="button" class="btn btn-secondary" @click="addCentre">Thêm điểm</button>
       <button type="button" class="btn btn-secondary" :disabled="detecting" :aria-busy="String(detecting)" @click="detect">
         {{ detecting ? 'Đang nhận diện…' : 'AI gợi ý vật thể' }}</button>
+      <button v-if="suggestions.length" type="button" class="btn btn-secondary he-boxes" :class="{ 'is-off': !showBoxes }"
+              :aria-pressed="String(!showBoxes)"
+              @click="showBoxes = !showBoxes">{{ showBoxes ? 'Ẩn khung gợi ý' : 'Hiện khung gợi ý' }}</button>
       <span class="small">{{ points.length }}/{{ MAX }} điểm</span>
     </div>
     <div v-if="suggestions.length || detectMsg" class="he-suggs">
@@ -126,11 +129,13 @@ const sel = ref(-1)
 const suggestions = ref([])
 const detecting = ref(false)
 const detectMsg = ref('')
+const showBoxes = ref(true) // the dashed boxes can cover the photo; the list below stays either way
 async function detect() {
   detecting.value = true; detectMsg.value = ''
   try {
     const found = await detectObjects(props.spaceId)
     suggestions.value = found.map(g => ({ ...g, key: seq++ }))
+    showBoxes.value = true
     detectMsg.value = found.length ? `AI gợi ý ${found.length} vật thể. Bấm «Thêm» để tạo điểm.` : 'AI không thấy vật thể nào chưa được gắn.'
   } catch (e) { detectMsg.value = 'Chưa nhận diện được: ' + e.message }
   finally { detecting.value = false }
@@ -312,6 +317,9 @@ async function save() {
 .he-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)) }
 .he-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--dim) }
 .he-wide { grid-column: 1 / -1 }
+/* dashed like the boxes it toggles, so it reads as their switch */
+.he-boxes { border-style: dashed; border-color: var(--accent); color: var(--ink) }
+.he-boxes.is-off { border-style: solid; border-color: var(--line, currentColor); color: var(--dim) }
 .he-sugg { position: absolute; border: 2px dashed var(--accent); border-radius: 4px; pointer-events: none }
 .he-sugg-label { position: absolute; left: 0; top: -22px; font-size: 11px; white-space: nowrap; padding: 1px 6px;
                  background: var(--page); color: var(--ink); border-radius: 3px }
