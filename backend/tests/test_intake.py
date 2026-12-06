@@ -32,6 +32,7 @@ def fake_processor(style="Hien_dai", conf=0.62, room_conf=0.8, fail_on=None):
             raise OSError("cannot identify image file")
         return cls
     proc = object.__new__(SpaceImageProcessor)
+    proc._models = __import__("threading").Lock()  # set in __init__, which these stubs skip
     proc.color_engine = lambda p, k=5: color
     proc.detector = Stub(detect=lambda p: FurnitureDetectionResult(objects=[], counts_by_category={}, inference_time_ms=1))
     proc.embedder = Stub(embed_image=lambda p: [0.0] * 768, model_name="test-siglip")

@@ -150,6 +150,10 @@ docker compose exec backend python -m pipeline.assistant kb/generated.json  # 8 
 docker compose down                 # tắt; dữ liệu vẫn còn trong volume prj1_pgdata
 ```
 
+- **Lấy dữ liệu nội dung chung của nhóm** (dự án, ảnh đã gán nhãn / mô tả / gom phòng / hotspot / trạng thái duyệt, phân loại, kho tri thức) thay vì tự `ingest` lại: sau khi `git pull` chạy
+  `docker compose up -d --build` rồi `docker compose exec backend python content_snapshot.py --yes`.
+  Lệnh tự áp `schema.sql` (cập nhật bảng/cột mới), **thay** các bảng nội dung bằng `backend/seed/*.csv.gz`, rồi chép ảnh dự án của web từ `src/assets/projects` sang `backend/image_d3`. Ảnh nào không có trong repo (bộ `image_d3` gốc: hanjadin, luxury, wallnut, …) được liệt kê, lấy từ thư mục ảnh chung của nhóm. Bỏ `--yes` để xem trước sẽ thay những gì. Mất theo: lịch sử duyệt, sự kiện hành vi, ảnh trong bộ sưu tập, câu hỏi chưa trả lời trên máy đó. Không đụng tới tài khoản, lead, hội thoại.
+  Người cập nhật dữ liệu chung: `docker compose exec backend python content_snapshot.py --export`, rồi `docker compose cp backend:/app/seed/. backend/seed/` và commit `backend/seed/`. File xuất không chứa email hay id người dùng (repo public).
 - `schema.sql` chỉ tự chạy khi volume DB còn trống. Khi code thêm bảng/cột mới (vd change `lead-intake`), áp lại vào DB đang có (mọi lệnh đều chạy lại được):
   `docker compose exec -T db psql -U d3 -d d3 < backend/schema.sql`
 - Dữ liệu MÔ PHỎNG cho bảng xu hướng (chỉ để demo): `docker compose exec backend python -m pipeline.demo_activity` tạo ~8 tuần hành vi giả (phiên `demo-…`, một phong cách tăng). Bảng điều khiển hiện cảnh báo "dữ liệu mô phỏng", phân loại tự động bỏ qua chúng. **Xóa trước khi dùng thật:** `docker compose exec backend python -m pipeline.demo_activity --remove`

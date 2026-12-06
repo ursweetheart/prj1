@@ -18,6 +18,8 @@ docker compose exec backend python ingest.py image_d3              # các lệnh
 docker compose exec backend python -m pipeline.assistant kb/sample.json
 ```
 
+Đã có dữ liệu chung của nhóm thì thay hai lệnh nạp trên bằng `docker compose exec backend python content_snapshot.py --yes` (áp `schema.sql`, nạp `backend/seed/`, chép ảnh dự án vào `image_d3`; chi tiết ở TONG-QUAN-DU-AN.md mục 3.2).
+
 Mang sang máy khác: repo + `backend/.env` + `backend/sa-key.json` (thiếu file này Docker tạo thư mục trùng tên, xoá đi rồi chép key vào) + `backend/image_d3/`. Trọng số model **không nằm trong image** mà ở `backend/models/` (gắn vào `/models`). Thiếu thì lần dùng đầu tự tải: YOLO 22 MB, SigLIP2 1.5 GB. Chép sẵn thư mục này sang thì khỏi tải. Muốn dùng cache SigLIP2 có sẵn trên máy: `cp -r ~/.cache/huggingface/hub/models--timm--ViT-B-16-SigLIP2 backend/models/hf/hub/`.
 
 Image backend dùng torch bản CPU, ingest chậm hơn GPU nhưng đủ cho demo. Cổng 8001 vẫn mở vì callback đăng nhập Google/Facebook đã đăng ký ở `localhost:8001`.

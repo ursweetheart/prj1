@@ -94,7 +94,8 @@ def _ov():
         return behaviour.overview(c, 30)
 
 
-def test_overview_aggregates(pid):
+def test_overview_aggregates(pid, monkeypatch):
+    monkeypatch.setattr(behaviour, "TOP", 10_000)  # real traffic would push the test rows out of the top 10
     page = f"/test-{TAG}"
     send(pid, "xem_trang", trang=page, thoi_gian_dung_ms=20000, do_sau_cuon=0.5)
     send(pid, "xem_trang", trang=page, thoi_gian_dung_ms=40000, do_sau_cuon=1)

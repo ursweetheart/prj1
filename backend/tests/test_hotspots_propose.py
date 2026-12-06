@@ -101,6 +101,7 @@ def test_processed_photo_saves_proposed_hotspots(tmp_path):
                                     items=[item("Sofa chữ L", "sofa", 0.2, 0.75), item("Đèn chùm", "den", 0.5, 0.1)])
     color = ColorAnalysisResult(palette=[], dominant_hex="#ffffff", brightness="light", temperature="warm", weighted_luminance=70)
     proc = object.__new__(SpaceImageProcessor)
+    proc._models = __import__("threading").Lock()  # set in __init__, which these stubs skip
     proc.color_engine = lambda p, k=5: color
     proc.detector = Stub(detect=lambda p: detected)
     proc.embedder = Stub(embed_image=lambda p: [0.0] * 768)

@@ -71,13 +71,23 @@ def test_bulk_advance_all_or_nothing(as_role, drafts):
 
 def test_tag_a_project_then_replace(as_role, drafts):
     h = as_role("architect")
-    ids = drafts(200, "split_part(relative_path, '/', 1) = 'working_space'")
-    assert ids, "needs the working_space project ingested"
-    r = client.put("/spaces/tags", headers=h, json={"project": "working_space", "dimension": "loai_cong_trinh", "values": ["biet_thu"]})
-    assert r.json() == {"spaces": len(ids), "values": ["biet_thu"]}
-    assert all(_tags(s, h)["loai_cong_trinh"] == ["biet_thu"] for s in ids)
-    client.put("/spaces/tags", headers=h, json={"space_ids": ids, "dimension": "loai_cong_trinh", "values": ["van_phong"]})
-    assert _tags(ids[0], h)["loai_cong_trinh"] == ["van_phong"]
+    ids = drafts(2)
+    assert ids, "needs draft photos"
+    project = "test_tag_project"  # real projects may have published photos, so the drafts are moved into a throw-away one
+    with psycopg.connect(DSN) as c:
+        paths = c.execute("SELECT id, relative_path FROM space WHERE id = ANY(%s)", (ids,)).fetchall()
+        c.execute("UPDATE space SET relative_path = %s || '/' || id || '_' || split_part(relative_path, '/', -1) "
+                  "WHERE id = ANY(%s)", (project, ids))
+    try:
+        r = client.put("/spaces/tags", headers=h, json={"project": project, "dimension": "loai_cong_trinh", "values": ["biet_thu"]})
+        assert r.json() == {"spaces": len(ids), "values": ["biet_thu"]}
+        assert all(_tags(s, h)["loai_cong_trinh"] == ["biet_thu"] for s in ids)
+        client.put("/spaces/tags", headers=h, json={"space_ids": ids, "dimension": "loai_cong_trinh", "values": ["van_phong"]})
+        assert _tags(ids[0], h)["loai_cong_trinh"] == ["van_phong"]
+    finally:
+        with psycopg.connect(DSN) as c:
+            for i, rp in paths:
+                c.execute("UPDATE space SET relative_path = %s WHERE id = %s", (rp, i))
 
 
 @pytest.mark.parametrize("body", [
