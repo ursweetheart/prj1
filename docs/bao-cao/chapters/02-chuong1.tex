@@ -1,0 +1,190 @@
+% CHƯƠNG 1: TỔNG QUAN VỀ BÀI TOÁN
+\chuong{TỔNG QUAN VỀ BÀI TOÁN}
+
+\section{Khảo sát hiện trạng}\label{sec:khao-sat}
+
+\subsection{Đối tượng và phương pháp khảo sát}
+
+Đối tượng khảo sát chính là D3 Studio, một studio tư vấn thiết kế kiến trúc, nội thất và diễn họa 3D tại Hà Nội, đơn vị sẽ trực tiếp sử dụng website. Nhóm chia nội dung cần tìm hiểu thành ba nhóm như Bảng~\ref{tab:doi-tuong}.
+
+{\bangnho
+\begin{longtable}{|L{2.6cm}|L{3.4cm}|L{3.2cm}|L{5cm}|}
+\caption{Phân bổ nhóm đối tượng và nội dung khảo sát}\label{tab:doi-tuong}\\
+\tbhead{\textbf{Nhóm} & \textbf{Thành phần} & \textbf{Hình thức khảo sát} & \textbf{Nội dung chính}}
+Studio (bên sử dụng) & Đại diện D3 Studio & Bảng hỏi trực tuyến (Google Forms), khoảng 40 câu & Kho ảnh hiện có, phong cách, cách phân loại, thông tin được/không được công bố, nhận diện thương hiệu, ai sẽ đăng bài \\ \hline
+Khách tham quan (gián tiếp) & Khách hàng tiềm năng của studio & Qua câu trả lời của studio và phân tích website tham khảo & Khách lọc theo gì, xem ảnh trên thiết bị nào, cần liên hệ qua kênh nào \\ \hline
+Website cùng ngành & elemental.com.vn, ahl.vn, kimfurniture.com & Phân tích trực tiếp do studio đề xuất & Bố cục, mật độ chữ, cách trình bày một dự án, tông màu \\ \hline
+\end{longtable}}
+
+Bảng hỏi gồm khoảng 40 câu, các câu quan trọng được đánh dấu bắt buộc, chia theo chủ đề: kho ảnh và quyền công bố, phong cách và phân loại, giao diện, nội dung trang, ngôn ngữ và vận hành sau bàn giao. Studio trả lời ngày 27/08/2026. Ngoài bảng hỏi, nhóm sử dụng các phương pháp bổ trợ sau:
+
+\begin{itemize}
+\item \textbf{Nghiên cứu tài liệu có sẵn:} xem ảnh các công trình do studio cung cấp, phân loại thử theo loại công trình, không gian và phong cách để kiểm tra bộ nhãn.
+\item \textbf{Phân tích website tham khảo:} ba website studio nêu tên được dùng làm chuẩn về bố cục tối giản và cách giới thiệu từng dự án “vừa đủ”.
+\item \textbf{Làm mẫu và lấy phản hồi:} nhóm đăng giao diện mẫu lên GitHub Pages từ tuần thứ hai và cập nhật theo phản hồi, ví dụ yêu cầu bỏ hoàn toàn phần ước tính chi phí vì chủ studio không muốn công khai giá trên website.
+\end{itemize}
+
+\subsection{Quy trình hiện tại và các vấn đề gặp phải}
+
+Trước đề tài, việc giới thiệu công trình của D3 Studio diễn ra như sau: sau khi hoàn thành phương án hoặc thi công, mỗi kiến trúc sư tự lưu ảnh phối cảnh và ảnh chụp của phần việc mình phụ trách; một số công trình được chọn đăng lên Behance; khách quan tâm liên hệ trực tiếp với studio. Không có nơi lưu ảnh tập trung, không có mô tả viết sẵn cho từng công trình và không có số liệu nào cho biết khách quan tâm tới phong cách hay loại không gian nào. Bảng~\ref{tab:dac-thu} tóm tắt các đặc thù rút ra từ khảo sát và hệ quả của chúng.
+
+{\bangnho
+\begin{longtable}{|L{6.4cm}|L{8.2cm}|}
+\caption{Đặc thù vận hành của studio và hệ quả với cách làm hiện tại}\label{tab:dac-thu}\\
+\tbhead{\textbf{Đặc thù (theo khảo sát)} & \textbf{Hệ quả}}
+50–100 công trình có ảnh dùng được, mỗi công trình đăng chọn lọc 10–15 ảnh & Khoảng 500–1.500 ảnh cần gắn nhãn; làm tay từng ảnh rất tốn thời gian \\ \hline
+Ảnh do mỗi thành viên tự giữ & Không có kho ảnh chung, khó tìm lại, dễ thất lạc \\ \hline
+14 phong cách, một công trình thường ghép nhiều phong cách & Không thể phân loại theo một thư mục “phong cách” duy nhất; cần nhãn theo từng ảnh và theo nhiều chiều \\ \hline
+Chưa có đoạn mô tả cho từng công trình & Mỗi công trình phải viết mới mô tả, thuyết minh và văn bản thay thế cho ảnh \\ \hline
+Không được công bố bản vẽ kỹ thuật, tên chủ nhà, địa chỉ, nhà cung cấp, đối tác thi công & Nội dung đăng lên phải qua bước kiểm tra trước khi công khai \\ \hline
+Website thay Behance làm nơi trưng bày chính; nhân viên marketing sẽ đăng bài & Công cụ đăng bài phải đơn giản, dùng được bởi người không chuyên kỹ thuật \\ \hline
+Có cả không gian thương mại (lounge, bar...) bên cạnh nhà ở & Cần tách hai khu Nhà ở và Thương mại \\ \hline
+\end{longtable}}
+
+Từ đó nhóm xác định các vấn đề chính và yêu cầu tương ứng với hệ thống (Bảng~\ref{tab:van-de}).
+
+{\bangnho
+\begin{longtable}{|C{1.1cm}|L{4.2cm}|L{4.2cm}|L{4.8cm}|}
+\caption{Vấn đề hiện tại và yêu cầu đặt ra}\label{tab:van-de}\\
+\tbhead{\textbf{Mã} & \textbf{Vấn đề hiện tại} & \textbf{Tác động} & \textbf{Yêu cầu đối với hệ thống}}
+P-01 & Ảnh phân tán, không có kho chung & Khó tìm, khó tái sử dụng ảnh cho tư vấn & Tải ảnh hàng loạt theo dự án vào một kho tập trung \\ \hline
+P-02 & Gắn nhãn và viết mô tả thủ công & Đăng một công trình mất nhiều giờ & AI gợi ý nhãn, bảng màu, đồ vật, mô tả nháp; nhân viên chỉ duyệt \\ \hline
+P-03 & Khách không lọc được theo phong cách, không gian, tông màu & Khách bỏ đi khi không thấy không gian hợp ý & Bộ lọc đa chiều; tìm bằng ảnh và bằng mô tả \\ \hline
+P-04 & Không ai trả lời câu hỏi ngoài giờ làm việc & Mất khách đang quan tâm & Trợ lý hỏi đáp dựa trên nội dung của studio, chuyển cho người thật khi cần \\ \hline
+P-05 & Thông tin nhạy cảm có thể lọt lên mạng & Ảnh hưởng uy tín, vi phạm thỏa thuận với chủ nhà & Quy trình duyệt nhiều bước và xác nhận quyền công bố trước khi đăng \\ \hline
+P-06 & Không biết khách quan tâm gì & Định hướng nội dung, marketing theo cảm tính & Ghi nhận hành vi khi khách đồng ý; bảng xu hướng và báo cáo tuần \\ \hline
+P-07 & Yêu cầu tư vấn đến từ nhiều nơi, thiếu ngữ cảnh & Tư vấn viên phải hỏi lại từ đầu & Gom yêu cầu (form, bộ sưu tập, trợ lý) thành khách tiềm năng kèm ngữ cảnh \\ \hline
+\end{longtable}}
+
+\subsection{So sánh với một số giải pháp hiện có}
+
+{\bangnho
+\begin{longtable}{|L{3.4cm}|L{5cm}|L{6.2cm}|}
+\caption{So sánh một số giải pháp hiện có}\label{tab:so-sanh}\\
+\tbhead{\textbf{Giải pháp} & \textbf{Ưu điểm} & \textbf{Hạn chế đối với bài toán}}
+Behance & Miễn phí, cộng đồng thiết kế lớn, trình bày ảnh đẹp & Không lọc được theo nhãn riêng của studio; không thu được khách tiềm năng và số liệu hành vi; thương hiệu studio bị lẫn với nền tảng \\ \hline
+Website portfolio tĩnh (kiểu elemental.com.vn, ahl.vn) & Bố cục tối giản, nhận diện thương hiệu rõ & Chỉ lọc theo vài nhóm cố định; mỗi lần đăng phải nhờ lập trình viên; không có tìm kiếm thông minh hay trợ lý \\ \hline
+Nền tảng ý tưởng nội thất quốc tế (Pinterest, Houzz) & Có tìm kiếm bằng hình ảnh, kho ảnh khổng lồ & Không phải kênh riêng của studio; tiếng Việt hạn chế; studio không kiểm soát nội dung và khách hàng \\ \hline
+\textbf{Hệ thống của đề tài} & Lọc đa chiều theo bộ nhãn do studio quản lý; tìm bằng ảnh, bằng mô tả; trợ lý RAG; quy trình duyệt; khách tiềm năng và xu hướng & Cần máy chủ có tài nguyên cho mô hình AI và dịch vụ Vertex AI; chất lượng gợi ý phụ thuộc số ảnh đã duyệt \\ \hline
+\end{longtable}}
+
+\section{Phạm vi đề tài}
+
+\tieumuc{a) Đặc điểm studio dùng làm phạm vi đề tài}
+
+{\bangnho
+\begin{longtable}{|L{4.4cm}|L{10.2cm}|}
+\caption{Đặc điểm D3 Studio rút ra từ khảo sát}\label{tab:dac-diem}\\
+\tbhead{\textbf{Tiêu chí} & \textbf{Giá trị}}
+Lĩnh vực & Tư vấn thiết kế kiến trúc, nội thất cao cấp và diễn họa 3D tại Hà Nội \\ \hline
+Quy mô kho ảnh & 50–100 công trình; mỗi công trình đăng 10–15 ảnh chọn lọc; tỉ lệ ảnh phối cảnh 3D và ảnh thi công không đều \\ \hline
+Loại công trình & Nhà ở (căn hộ, nhà phố, villa...) và thương mại (lounge, bar...), tách thành hai khu \\ \hline
+Phong cách & 14 phong cách: Hiện đại, Tối giản, Luxury, Indochine, Wabi-sabi, Japandi, Japanese/Zen, Scandinavian, Tân cổ điển, Art Deco, Industrial, Rustic, Mid-century Modern, Bohemian \\ \hline
+Năm bộ lọc ưu tiên & Loại công trình, không gian, phong cách, tông màu, diện tích \\ \hline
+Giao diện mong muốn & Nền tối gần đen, màu nhấn nâu gỗ hoặc terracotta, chữ không chân, lưới ảnh mosaic, không hiệu ứng chuyển động, tối giản và hiện đại \\ \hline
+Trang chi tiết công trình & Tên, loại hình, phong cách, tông màu chủ đạo, đoạn mô tả ý tưởng; ảnh xếp theo trình tự đi trong nhà; ảnh có đóng dấu tên studio \\ \hline
+Ngôn ngữ & Tiếng Việt là chính, tên công trình giữ tiếng Anh \\ \hline
+Liên hệ & Điện thoại, email, địa chỉ và bản đồ, biểu mẫu, nút nhắn Zalo/Messenger \\ \hline
+Người đăng bài sau bàn giao & Nhân viên marketing \\ \hline
+\end{longtable}}
+
+\tieumuc{b) Người dùng hệ thống}
+
+Hệ thống phục vụ sáu vai trò tài khoản: \textit{khách} (visitor), \textit{nhân viên nội dung} (content), \textit{kinh doanh} (sales), \textit{kiến trúc sư} (architect), \textit{kiến trúc sư trưởng} (lead\_architect) và \textit{quản trị viên} (admin). Khách tham quan không cần tài khoản vẫn dùng được hầu hết chức năng khám phá; tài khoản khách chỉ cần để giữ bộ sưu tập lâu dài. Ngoài ra có hai tác nhân hệ thống: \textit{dịch vụ AI} và \textit{bộ lập lịch}.
+
+\tieumuc{c) Phạm vi chức năng}
+
+\begin{itemize}
+\item \textbf{Khám phá:} trang chủ, danh sách và chi tiết dự án, trang không gian với bộ lọc đa chiều, tìm bằng mô tả, tìm bằng ảnh tải lên, không gian tương tự, trắc nghiệm phong cách, trang dịch vụ, giới thiệu, liên hệ.
+\item \textbf{Tương tác:} lưu ảnh vào bộ sưu tập, chia sẻ bộ sưu tập, gửi bộ sưu tập làm phiếu yêu cầu thiết kế, hỏi trợ lý ảo, gửi yêu cầu tư vấn.
+\item \textbf{Quản trị nội dung:} tải ảnh hàng loạt, gắn nhãn, gắn hotspot món đồ, quy trình duyệt và xuất bản, quản lý bộ từ vựng phân loại, quản lý tri thức trợ lý, xem lại hội thoại.
+\item \textbf{Kinh doanh và phân tích:} danh sách khách tiềm năng, bảng điều khiển xu hướng, hiệu quả dự án, báo cáo tuần qua email.
+\item \textbf{Hệ thống:} tài khoản (email, Google, Facebook), phân quyền, đồng ý thu thập dữ liệu, giới hạn tần suất gọi API, lập chỉ mục vector.
+\end{itemize}
+
+\tieumuc{d) Ngoài phạm vi}
+
+\begin{itemize}
+\item \textbf{Ước tính chi phí và bảng đơn giá:} đã được thiết kế ở giai đoạn đầu nhưng bị loại bỏ theo yêu cầu của chủ studio (không công khai giá trên website). Trợ lý ảo cũng được thiết kế để không bao giờ nêu số tiền.
+\item \textbf{Xử lý khách tiềm năng sau khi tiếp nhận} (gọi điện, khảo sát, báo giá, ký hợp đồng) do đội tư vấn thực hiện ngoài hệ thống; hệ thống chỉ lưu khách tiềm năng và gửi thông báo kèm hồ sơ hành vi.
+\item Kết xuất phía máy chủ (SSR) cho SEO, thanh toán trực tuyến, ứng dụng di động riêng và kiểm thử tải quy mô lớn.
+\end{itemize}
+
+\tieumuc{e) Quy ước nghiệp vụ quan trọng}
+
+\begin{itemize}
+\item Múi giờ nghiệp vụ là UTC+7; báo cáo tuần tính từ thứ Hai đến Chủ nhật.
+\item Chỉ ảnh ở trạng thái \textit{đã đăng} mới hiển thị cho khách và mới được trợ lý, tìm kiếm sử dụng.
+\item Ảnh khách tải lên để tìm kiếm chỉ được xử lý trong bộ nhớ, không lưu lại.
+\item Hành vi chỉ được gắn với thiết bị (ẩn danh) khi khách đồng ý; khách từ chối thì hệ thống chỉ đếm tổng số sự kiện trong ngày.
+\end{itemize}
+
+\section{Công nghệ và công cụ sử dụng}
+
+\subsection{Công nghệ Backend}
+
+Backend viết bằng \textbf{Python 3.12} với \textbf{FastAPI} chạy trên Uvicorn, cung cấp 115 endpoint REST chia thành hai tệp: \code{auth.py} (20 endpoint tài khoản, đăng nhập, quản lý người dùng) và \code{api.py} (95 endpoint nghiệp vụ). Kết nối cơ sở dữ liệu dùng \textbf{psycopg 3} với thư viện \code{pgvector}. Xác thực bằng \textbf{JWT} ký HS256 (thư viện PyJWT, hạn 60 phút, tự gia hạn), mật khẩu băm bằng \textbf{Argon2} (pwdlib), đăng nhập Google và Facebook qua \textbf{Authlib}. Các tác vụ định kỳ (báo cáo tuần, tổng hợp hằng đêm, xóa hội thoại cũ) chạy bằng \code{asyncio} ngay trong tiến trình API.
+
+\subsection{Công nghệ Frontend}
+
+Frontend là ứng dụng một trang (SPA) viết bằng \textbf{Vue 3.5} với \textbf{Vue Router 4.6}, đóng gói bằng \textbf{Vite 8}. Giao diện không dùng thư viện UI có sẵn: toàn bộ thành phần (thẻ ảnh, bộ lọc, hộp thoại trợ lý, biểu tượng \code{Icon.vue}) do nhóm tự xây dựng để bám sát phong cách tối giản studio yêu cầu. Lớp \code{api.js} gom mọi lời gọi API, giữ JWT và kiểm tra vai trò ở phía giao diện (máy chủ vẫn kiểm tra lại).
+
+\subsection{Hệ quản trị cơ sở dữ liệu}
+
+Hệ thống dùng \textbf{PostgreSQL 16} kèm phần mở rộng \textbf{pgvector} (ảnh Docker \code{pgvector/pgvector:pg16}). Một CSDL duy nhất vừa lưu dữ liệu nghiệp vụ (44 bảng) vừa lưu vector 768 chiều của ảnh và văn bản, nhờ đó truy vấn kết hợp “lọc theo nhãn + xếp theo độ giống” được viết bằng một câu SQL.
+
+\subsection{Công nghệ trí tuệ nhân tạo}
+
+{\bangnho
+\begin{longtable}{|L{4.4cm}|L{10.2cm}|}
+\caption{Các mô hình AI sử dụng trong hệ thống}\label{tab:ai}\\
+\tbhead{\textbf{Mô hình / dịch vụ} & \textbf{Vai trò}}
+YOLOv8s (ultralytics) & Phát hiện đồ vật nội thất trong ảnh, hỗ trợ gợi ý nhãn và hotspot \\ \hline
+SigLIP2 ViT-B-16 (open\_clip) & Sinh vector ảnh và vector câu truy vấn trong cùng một không gian: tìm bằng ảnh, tìm bằng mô tả, không gian tương tự; tháp chữ của SigLIP2 cũng tạo vector cho các mục tri thức của trợ lý \\ \hline
+Gemma 4 (gemma-4-26b-a4b-it-maas, Google Vertex AI) & Phân loại ảnh theo bộ nhãn của studio, sinh mô tả và văn bản thay thế, nêu các món đồ chính; soạn câu trả lời của trợ lý từ các mục tri thức truy xuất được. Nhóm dùng Gemma 4 thay cho Gemini vì tài khoản dùng thử của dự án không gọi được các mô hình Gemini (bản 3 trở lên cần tài khoản thanh toán trả phí, bản 2.5 không còn mở cho dự án mới) \\ \hline
+text-multilingual-embedding-002 (Vertex AI) & Vector văn bản tiếng Việt cho mô tả các ảnh đã đăng, nguồn dự phòng của trợ lý \\ \hline
+scikit-learn (K-Means) & Trích bảng màu chủ đạo của ảnh; gom nhóm sở thích của khách \\ \hline
+\end{longtable}}
+
+\subsection{Công cụ phân tích và thiết kế}
+
+Các biểu đồ BFD, DFD, use case, hoạt động, lớp và tuần tự được vẽ bằng \textbf{draw.io}. Mỗi thay đổi tính năng được mô tả trước bằng \textbf{OpenSpec} (đề xuất, thiết kế, đặc tả yêu cầu dạng kịch bản, danh sách công việc) rồi mới lập trình; đến thời điểm viết báo cáo, thư mục \code{openspec/} có 54 đặc tả năng lực và 40 thay đổi đã hoàn tất, thư mục \code{backend/openspec/} có 7 đặc tả và 4 thay đổi đã hoàn tất.
+
+\subsection{Công cụ quản lý mã nguồn và CI}
+
+Mã nguồn quản lý bằng \textbf{Git} trên \textbf{GitHub}, mỗi thành viên làm trên nhánh riêng (\code{Tuan}, \code{tung\_dev}) và gộp vào \code{main} qua pull request. \textbf{GitHub Actions} tự động dựng bản tĩnh của frontend và đăng lên GitHub Pages mỗi khi \code{main} thay đổi.
+
+\subsection{Công cụ kiểm thử và triển khai}
+
+Backend kiểm thử bằng \textbf{pytest}, frontend kiểm thử bằng \textbf{Vitest}; ngoài ra có danh sách kiểm thử thủ công theo use case. Hệ thống được đóng gói bằng \textbf{Docker Compose} gồm ba dịch vụ: \code{db} (PostgreSQL + pgvector), \code{backend} (FastAPI) và \code{web} (\textbf{nginx} phục vụ bản dựng Vite và chuyển tiếp \code{/api}, \code{/images} vào backend).
+
+\section{Kế hoạch thực hiện dự án}
+
+Dự án được thực hiện từ cuối tháng 8 đến tháng 12 năm 2026. Các mốc trong Bảng~\ref{tab:giai-doan} được đối chiếu với lịch sử commit của kho mã (132 commit từ 28/08 đến 06/12/2026).
+
+{\bangnho
+\begin{longtable}{|L{2.7cm}|L{2.4cm}|L{4.6cm}|L{4.9cm}|}
+\caption{Các giai đoạn thực hiện dự án}\label{tab:giai-doan}\\
+\tbhead{\textbf{Giai đoạn} & \textbf{Thời gian} & \textbf{Mục tiêu} & \textbf{Sản phẩm đầu ra}}
+1. Khảo sát và dựng mẫu & 28/08 – 11/09 & Hiểu nhu cầu studio, chốt phong cách giao diện & Kết quả khảo sát; giao diện tĩnh đầu tiên, đăng thử trên GitHub Pages \\ \hline
+2. Phân tích và thiết kế & 09 – đầu 10 & Mô hình hóa nghiệp vụ và hệ thống & BFD, DFD, use case, biểu đồ hoạt động, lớp, tuần tự \\ \hline
+3. Lõi AI và trợ lý & 04/10 – 15/10 & Xây dựng đường ống xử lý ảnh, tìm kiếm vector, trợ lý RAG & Backend FastAPI, CSDL pgvector, gán nhãn tự động, tìm kiếm, trợ lý \\ \hline
+4. Nội dung và đóng gói & 30/10 – 02/11 & Bộ từ vựng phân loại, quy trình duyệt, đóng gói & Trang quản trị, quy trình xuất bản, Docker Compose, tìm bằng ảnh, 64 dự án thật \\ \hline
+5. Hoàn thiện use case & 14/11 – 18/11 & Hoàn thành các use case còn lại & Bộ sưu tập, trắc nghiệm, khách tiềm năng, xu hướng, báo cáo tuần, tài khoản \\ \hline
+6. Thống nhất giao diện & 18/11 – 22/11 & Hoàn thiện trải nghiệm, bỏ phần giá & Bộ biểu tượng và nút thống nhất; gỡ ước tính chi phí; sửa lỗi theo danh sách kiểm thử \\ \hline
+7. Kiểm thử và báo cáo & 23/11 – 12/2026 & Kiểm thử, viết báo cáo & Kết quả kiểm thử, báo cáo, hướng dẫn cài đặt \\ \hline
+\end{longtable}}
+
+Trong quá trình thực hiện, nhóm nhận diện các rủi ro chính và biện pháp giảm thiểu như Bảng~\ref{tab:rui-ro}.
+
+{\bangnho
+\begin{longtable}{|L{4.6cm}|C{1.8cm}|L{8.2cm}|}
+\caption{Rủi ro chính và biện pháp giảm thiểu}\label{tab:rui-ro}\\
+\tbhead{\textbf{Rủi ro} & \textbf{Mức độ} & \textbf{Biện pháp giảm thiểu}}
+AI gán nhãn sai hoặc trợ lý trả lời sai & Cao & Mọi nhãn AI chỉ là gợi ý, nhân viên duyệt trước khi đăng; trợ lý chỉ dùng mục tri thức đang hoạt động, có ngưỡng điểm tối thiểu, dẫn nguồn và chuyển cho người thật khi không đủ căn cứ \\ \hline
+Lộ thông tin nhạy cảm của chủ nhà & Cao & Quy trình duyệt nhiều bước có bước xác nhận quyền công bố; trạng thái “lưu nội bộ” cho ảnh không được công khai \\ \hline
+Chi phí và độ trễ khi gọi dịch vụ AI đám mây & Trung bình & Mô hình ảnh (YOLO, SigLIP2) chạy cục bộ; giới hạn tần suất theo từng endpoint; chỉ gọi Gemma khi cần \\ \hline
+Yêu cầu thay đổi trong quá trình làm & Trung bình & Mỗi thay đổi đi qua đề xuất OpenSpec; ví dụ bỏ ước tính chi phí được xử lý gọn ở cả giao diện và trợ lý \\ \hline
+Xung đột mã khi nhiều người cùng sửa & Trung bình & Nhánh riêng theo thành viên, chia rõ phần giao diện khách và phần backend, quản trị \\ \hline
+Máy cấu hình yếu, không có GPU & Thấp & Dùng bản PyTorch cho CPU, mô hình cỡ nhỏ (YOLOv8s, ViT-B-16), xử lý ảnh tuần tự \\ \hline
+\end{longtable}}

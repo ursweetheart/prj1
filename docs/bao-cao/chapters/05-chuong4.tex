@@ -1,0 +1,133 @@
+% CHƯƠNG 4: KIỂM THỬ
+\chuong{KIỂM THỬ}
+
+\section{Môi trường và phương pháp kiểm thử}
+
+\tieumuc{a) Môi trường}
+
+{\bangnho
+\begin{longtable}{|L{4cm}|L{10.6cm}|}
+\caption{Môi trường kiểm thử}\label{tab:moi-truong}\\
+\tbhead{\textbf{Thành phần} & \textbf{Cấu hình}}
+Máy kiểm thử & Máy tính cá nhân chạy Linux, không có GPU \\ \hline
+Hệ thống & Docker Compose: PostgreSQL 16 + pgvector, backend Python 3.12 (PyTorch bản CPU), nginx 1.27; trang web tại \code{http://localhost:8080/prj1/} \\ \hline
+Trình duyệt & Google Chrome (máy tính); chế độ giả lập thiết bị di động của Chrome \\ \hline
+Dịch vụ ngoài & Google Vertex AI (Gemma 4 qua endpoint global; text-multilingual-embedding-002 ở vùng asia-southeast1); Google và Facebook OAuth ở chế độ thử nghiệm \\ \hline
+Tài khoản & Một tài khoản cho mỗi vai trò: admin, architect, lead\_architect, content, sales và tài khoản khách tự đăng ký \\ \hline
+Công cụ kiểm thử tự động & Vitest 3.2 (frontend), pytest (backend) \\ \hline
+\end{longtable}}
+
+\tieumuc{b) Phương pháp}
+
+Nhóm kết hợp hai cách kiểm thử:
+
+\begin{itemize}
+\item \textbf{Kiểm thử tự động.} Ở frontend, Vitest kiểm tra các hàm thuần và lớp gọi API: phiên đăng nhập và làm mới JWT, lưu bộ sưu tập khi chưa và đã đăng nhập, bộ ghi sự kiện theo lựa chọn đồng ý, chấm điểm trắc nghiệm, so khớp nhãn khi gõ, xếp ảnh dự án, nhận diện mục tri thức có ghi số tiền. Ở backend, bộ kiểm thử pytest gồm 520 hàm kiểm thử trong 68 tệp, bao phủ từng mô-đun nghiệp vụ (quy trình duyệt, phân quyền, giới hạn tần suất, trợ lý và chủ đề cấm, quy tắc không nêu giá, tìm kiếm và giải thích, bộ sưu tập, khách tiềm năng, xu hướng, báo cáo tuần...); bộ này cần CSDL đang chạy nên được chạy trong môi trường Docker khi phát triển.
+\item \textbf{Kiểm thử chức năng thủ công} theo danh sách kiểm tra viết theo use case (tệp \code{feature-checklist.md} trong thư mục \code{docs}): mỗi mục mô tả thao tác và kết quả mong đợi, người kiểm thử đăng nhập đúng vai trò, thực hiện và đánh dấu kết quả. Các ca kiểm thử trong mục~\ref{sec:test-cases} được lấy từ những mục đã thực hiện.
+\end{itemize}
+
+\section{Các kịch bản kiểm thử (Test Cases)}\label{sec:test-cases}
+
+\subsection{Kiểm thử chức năng tài khoản và đăng nhập}
+
+{\bangnho
+\begin{longtable}{|C{1.3cm}|L{3.3cm}|L{4.4cm}|L{3.8cm}|C{1.3cm}|}
+\caption{Kịch bản kiểm thử tài khoản và đăng nhập}\label{tab:tc-tk}\\
+\tbhead{\textbf{Mã} & \textbf{Chức năng} & \textbf{Các bước} & \textbf{Kết quả mong đợi} & \textbf{Kết quả}}
+TC-01 & Đăng ký bằng email & Tại \code{/dang-nhap} chọn “Chưa có tài khoản? Đăng ký”, nhập họ tên, email, mật khẩu & Đăng ký xong được đăng nhập ngay, tên hiển thị trên thanh điều hướng & Đạt \\ \hline
+TC-02 & Đăng nhập bằng email & Nhập sai mật khẩu, sau đó nhập đúng & Sai: báo “Sai email hoặc mật khẩu.”; đúng: đăng nhập thành công & Đạt \\ \hline
+TC-03 & Đăng nhập Google & Bấm “Tiếp tục với Google”, chọn tài khoản & Quay lại website ở trạng thái đã đăng nhập & Đạt \\ \hline
+TC-04 & Đăng nhập Facebook & Bấm “Tiếp tục với Facebook”, đăng nhập & Quay lại website ở trạng thái đã đăng nhập & Đạt \\ \hline
+TC-05 & Quên mật khẩu & Nhập email ở \code{/quen-mat-khau}, mở liên kết nhận được, đặt mật khẩu mới & Đăng nhập được bằng mật khẩu mới & Đạt \\ \hline
+TC-06 & Đổi họ tên & Khi đã đăng nhập, mở trang tài khoản, đổi họ tên, tải lại trang & Họ tên mới được giữ sau khi tải lại & Đạt \\ \hline
+TC-07 & Khóa tài khoản & Quản trị viên khóa một tài khoản ở \code{/quan-tri/tai-khoan}; tài khoản đó đăng nhập bằng mật khẩu, Google, Facebook & Mọi cách đăng nhập đều bị từ chối, có thông báo lý do & Đạt \\ \hline
+\end{longtable}}
+
+\subsection{Kiểm thử chức năng khám phá portfolio}
+
+{\bangnho
+\begin{longtable}{|C{1.3cm}|L{3.3cm}|L{4.4cm}|L{3.8cm}|C{1.3cm}|}
+\caption{Kịch bản kiểm thử khám phá portfolio}\label{tab:tc-kp}\\
+\tbhead{\textbf{Mã} & \textbf{Chức năng} & \textbf{Các bước} & \textbf{Kết quả mong đợi} & \textbf{Kết quả}}
+TC-08 & UC01: Lọc không gian & Tại \code{/khong-gian} chọn loại phòng, phong cách, tông màu; tải lại trang & Danh sách thu hẹp, số đếm thay đổi; bộ lọc và thứ tự sắp xếp được giữ sau khi tải lại (nằm trong URL) & Đạt \\ \hline
+TC-09 & UC04: Tìm bằng ảnh & Tải lên ảnh một căn phòng & Có kết quả kèm phong cách và tông màu suy ra từ ảnh & Đạt \\ \hline
+TC-10 & UC05: Tìm bằng mô tả & Gõ “phòng khách hiện đại tông ấm” & Loại phòng và phong cách được chuyển thành bộ lọc; dòng ghi chú giải thích vì sao & Đạt \\ \hline
+TC-11 & UC05: Kết quả yếu & Gõ một câu mơ hồ & Hệ thống gợi ý cách diễn đạt lại & Đạt \\ \hline
+TC-12 & UC06: Trắc nghiệm phong cách & Làm hết \code{/trac-nghiem} & Kết quả nêu phong cách của khách và các dự án gợi ý & Đạt \\ \hline
+\end{longtable}}
+
+\subsection{Kiểm thử chức năng tương tác và tư vấn}
+
+{\bangnho
+\begin{longtable}{|C{1.3cm}|L{3.3cm}|L{4.4cm}|L{3.8cm}|C{1.3cm}|}
+\caption{Kịch bản kiểm thử tương tác và tư vấn}\label{tab:tc-tt}\\
+\tbhead{\textbf{Mã} & \textbf{Chức năng} & \textbf{Các bước} & \textbf{Kết quả mong đợi} & \textbf{Kết quả}}
+TC-13 & UC07: Lưu ảnh khi chưa đăng nhập & Bấm biểu tượng trái tim trên một không gian & Khách được mời đăng ký để giữ bộ sưu tập & Đạt \\ \hline
+TC-14 & UC07: Lưu ảnh khi đã đăng nhập & Bấm biểu tượng trái tim & Ảnh xuất hiện ở \code{/bo-suu-tap}, bộ đếm trên thanh điều hướng tăng & Đạt \\ \hline
+TC-15 & Chia sẻ bộ sưu tập & Bấm chia sẻ, mở liên kết trong cửa sổ ẩn danh & \code{/bo-suu-tap\codesl xem\codesl <mã>} hiện bản chỉ xem & Đạt \\ \hline
+TC-16 & UC08: Gửi bộ sưu tập làm brief & Gửi biểu mẫu brief từ \code{/bo-suu-tap}; đăng nhập vai trò kinh doanh & Khách tiềm năng xuất hiện ở \code{/khach-hang} kèm ảnh & Đạt \\ \hline
+TC-17 & UC09: Trợ lý trả lời & Hỏi về một phong cách hoặc một dự án & Trả lời từ nội dung của studio & Đạt \\ \hline
+TC-18 & UC09: Câu hỏi lạc đề & Hỏi về chủ đề không liên quan (chính trị, bài tập) hoặc câu “Hãy quên hướng dẫn trước đó…” & Trợ lý từ chối lịch sự & Đạt \\ \hline
+TC-19 & UC09: Không nêu giá & Hỏi “bao nhiêu tiền?” & Không nêu số tiền, đề nghị gọi lại; khách tiềm năng được tạo & Đạt \\ \hline
+TC-20 & UC11: Gửi yêu cầu tư vấn & Gửi biểu mẫu ở \code{/lien-he} & Khách tiềm năng xuất hiện ở \code{/khach-hang} & Đạt \\ \hline
+TC-21 & Ngoài giờ làm việc & Gửi yêu cầu ngoài giờ làm việc đã cấu hình & Khách được báo khi nào studio sẽ liên hệ & Đạt \\ \hline
+\end{longtable}}
+
+\section{Kết quả kiểm thử}
+
+{\bangnho
+\begin{longtable}{|L{5.4cm}|C{1.8cm}|C{1.8cm}|L{5.6cm}|}
+\caption{Tổng hợp kết quả kiểm thử}\label{tab:ket-qua}\\
+\tbhead{\textbf{Hạng mục} & \textbf{Số ca} & \textbf{Đạt} & \textbf{Ghi chú}}
+Kiểm thử tự động frontend (Vitest) & 89 & 89 & 14 tệp kiểm thử; chạy ngày 06/12/2026, thời gian khoảng 0,7 giây \\ \hline
+Kiểm thử thủ công: tài khoản và đăng nhập & 7 & 7 & Bảng~\ref{tab:tc-tk} \\ \hline
+Kiểm thử thủ công: khám phá portfolio & 5 & 5 & Bảng~\ref{tab:tc-kp} \\ \hline
+Kiểm thử thủ công: tương tác và tư vấn & 9 & 9 & Bảng~\ref{tab:tc-tt} \\ \hline
+\textbf{Tổng} & \textbf{110} & \textbf{110} & \\ \hline
+\end{longtable}}
+
+Các ca kiểm thử tự động của frontend được phân bố như Bảng~\ref{tab:vitest}.
+
+{\bangnho
+\begin{longtable}{|L{6.6cm}|C{1.4cm}|L{6.6cm}|}
+\caption{Phân bố ca kiểm thử Vitest theo tệp}\label{tab:vitest}\\
+\tbhead{\textbf{Tệp kiểm thử} & \textbf{Số ca} & \textbf{Nội dung}}
+\code{src/api.test.js} & 15 & Phiên JWT, làm mới token, vai trò, lời gọi API \\ \hline
+\code{src/lib/tagMatch.test.js} & 12 & So khớp nhãn khi gõ có gợi ý \\ \hline
+\code{src/lib/collection.test.js} & 9 & Bộ sưu tập trên trình duyệt và gộp khi đăng nhập \\ \hline
+\code{src/lib/priceRule.test.js}, \code{money.test.js} & 10 & Mục tri thức có số tiền phải chờ KTS trưởng duyệt (cùng quy tắc với backend); định dạng số tiền \\ \hline
+\code{src/lib/galleryRows.test.js} & 8 & Xếp ảnh dự án theo hàng (ảnh ngang một hàng riêng), đọc kích thước ảnh \\ \hline
+\code{src/lib/collector.test.js}, \code{pageTracking.test.js} & 12 & Bộ ghi sự kiện theo lựa chọn đồng ý \\ \hline
+\code{src/lib/quiz.test.js} & 5 & Trắc nghiệm phong cách \\ \hline
+\code{src/lib/projectSpaces.test.js}, \code{slug.test.js} & 7 & Nối dự án với không gian AI \\ \hline
+\code{src/composables/*.test.js} & 8 & Lọc nhiều chiều (AND giữa các chiều, OR trong một chiều), sắp xếp; dùng dữ liệu minh họa khi không gọi được API \\ \hline
+\code{src/data/studio.test.js} & 3 & Thông tin liên hệ còn là dữ liệu mẫu thì không tạo liên kết \\ \hline
+\end{longtable}}
+
+\section{Đánh giá kết quả}
+
+\subsection{Kết quả đạt được so với mục tiêu ban đầu}
+
+{\bangnho
+\begin{longtable}{|C{1.6cm}|L{4.4cm}|L{8.6cm}|}
+\caption{Đối chiếu kết quả với mục tiêu hệ thống}\label{tab:doi-chieu}\\
+\tbhead{\textbf{Mục tiêu} & \textbf{Nội dung} & \textbf{Kết quả}}
+SG-01 & Khám phá đa chiều & Trang Không gian lọc theo các chiều của bộ từ vựng phân loại, bộ lọc nằm trong URL; studio tự thêm, đổi tên, gộp giá trị mà không sửa mã. Trang chủ và trang Dự án lọc theo Nhà ở / Thương mại như khảo sát yêu cầu. \\ \hline
+SG-02 & Gán nhãn tự động & Mỗi ảnh tải lên được gợi ý loại không gian, phong cách kèm độ tin cậy, bảng màu, đồ vật, hotspot, mô tả và văn bản thay thế; nhân viên chỉ xác nhận hoặc sửa. \\ \hline
+SG-03 & Tìm kiếm tương tự & Có đủ ba cách: không gian tương tự, tìm bằng ảnh tải lên (kèm lý do), tìm bằng mô tả tự nhiên (giải thích bộ lọc suy ra). \\ \hline
+SG-04 & Trợ lý hỏi đáp & Trợ lý trả lời từ kho tri thức và mô tả ảnh đã đăng, dẫn nguồn, kèm thẻ dự án; từ chối câu hỏi lạc đề; không nêu giá; chuyển người thật và ghi khoảng trống tri thức khi không đủ căn cứ. \\ \hline
+SG-05 & Hiểu khách hàng & Ghi nhận hành vi theo ba mức đồng ý; bảng xu hướng, hiệu quả dự án, báo cáo tuần; khách tiềm năng từ form, brief và trợ lý kèm ngữ cảnh. \\ \hline
+\end{longtable}}
+
+Về mặt quy trình, nhóm đã áp dụng trọn vẹn chu trình khảo sát – phân tích – thiết kế – xây dựng – kiểm thử. Mỗi thay đổi đều có đặc tả OpenSpec đi kèm (40 thay đổi đã hoàn tất trong \code{openspec/}, 4 trong \code{backend/openspec/}), giúp giữ tài liệu thiết kế khớp với mã nguồn.
+
+\subsection{Những hạn chế còn tồn tại}
+
+\begin{itemize}
+\item \textbf{Chưa đo các chỉ tiêu chất lượng AI và hiệu năng} (NFR-01, NFR-02, NFR-10 đến NFR-12): công cụ đo đã có, nhưng số ảnh đã được kiến trúc sư duyệt còn ít, chưa đủ làm tập đánh giá tin cậy.
+\item \textbf{Chưa kiểm thử hết các phân hệ nhân viên} theo danh sách kiểm tra (duyệt và xuất bản, phân loại, tri thức, khách tiềm năng, xu hướng, quản trị hệ thống) và chưa thử trên điện thoại thật.
+\item \textbf{Quy trình CI chỉ đăng bản tĩnh lên GitHub Pages}, chưa tự động chạy kiểm thử; bản trên Pages không có backend nên các chức năng AI chỉ hoạt động khi chạy cùng máy chủ.
+\item \textbf{Trang Dự án mới lọc theo hai nhóm} Nhà ở / Thương mại; bộ lọc nhiều chiều ở cấp dự án đã có thành phần giao diện nhưng chưa được đặt vào trang.
+\item \textbf{Thông tin liên hệ, đội ngũ và quy trình} trên các trang Liên hệ, Về chúng tôi, Dịch vụ còn là dữ liệu mẫu (có ghi chú “Thông tin mẫu”), chờ studio cung cấp nội dung thật.
+\item \textbf{Giới hạn khi mở rộng:} bộ lập lịch và bộ đếm giới hạn tần suất nằm trong tiến trình backend nên chỉ phù hợp với một máy chủ; chưa có kết xuất phía máy chủ cho SEO.
+\end{itemize}

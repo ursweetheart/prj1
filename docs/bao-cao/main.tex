@@ -1,0 +1,168 @@
+% Báo cáo bài tập lớn Project 1 – D3 Studio.
+% Biên dịch: latexmk main.tex  (pdfLaTeX, xem .latexmkrc). Chữ Việt dùng bảng mã T5 (vntex) với TeX Gyre Termes,
+% phông cùng số đo với Times New Roman của bài mẫu.
+% Định dạng theo bài mẫu (styles.xml của bản Word): A4, lề trên/phải/dưới 2 cm, lề trái 3 cm; chữ 13 pt, giãn dòng 1,2,
+% thụt đầu dòng 1 cm, cách đoạn 2 pt; Heading 1/2/3 = 18/16/14 pt đậm; chú thích 9 pt nghiêng màu #44546A;
+% mục lục cấp 1/2/3 = 16/14/13 pt; số trang giữa chân trang.
+\documentclass[a4paper,12pt,oneside]{report}
+
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgtermes}
+\renewcommand\ttdefault{lmtt}
+\usepackage[vietnamese]{babel}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=2cm,footskip=1cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,float,longtable,array,booktabs,indentfirst,pdflscape,eso-pic,microtype}
+\usepackage{caption}
+\usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+
+% ---------- Chữ thường: 13 pt, giãn dòng 1,2 ----------
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{13}{18}%
+  \abovedisplayskip 8pt \belowdisplayskip 8pt \abovedisplayshortskip 4pt \belowdisplayshortskip 4pt
+  \let\@listi\@listI}
+\def\@listI{\leftmargin\leftmargini \topsep 2pt \parsep 1pt \itemsep 1pt}
+\let\@listi\@listI
+\def\@listii{\leftmargin\leftmarginii \topsep 1pt \parsep 0pt \itemsep 0pt}
+\renewcommand\small{\@setfontsize\small{12}{15}}
+\renewcommand\footnotesize{\@setfontsize\footnotesize{11}{13}}
+\makeatother
+\normalsize
+\setlength\parindent{1cm}
+\setlength\parskip{4pt plus 1pt}
+\setlength\leftmargini{1.6cm}
+\renewcommand\labelitemi{–}
+\renewcommand\labelitemii{+}
+\emergencystretch=2em
+\setlength\tabcolsep{5pt}
+\renewcommand\arraystretch{1.15}
+
+% ---------- Tiêu đề: Heading 1 18 pt giữa, Heading 2 16 pt, Heading 3 14 pt ----------
+\makeatletter
+\newcommand\chaphead[1]{{\centering\fontsize{18}{22}\selectfont\bfseries #1\par}\vspace{14pt}}
+% Chương có số: "CHƯƠNG n: TÊN"
+\newcommand\chuong[1]{\clearpage\refstepcounter{chapter}%
+  \addcontentsline{toc}{chapter}{CHƯƠNG \thechapter: #1}%
+  \addtocontents{lof}{\protect\addvspace{6pt}}\addtocontents{lot}{\protect\addvspace{6pt}}%
+  \vspace*{6pt}\chaphead{CHƯƠNG \thechapter: #1}}
+% Mục cấp 1 không số (Lời cảm ơn, Mở đầu, Kết luận...)
+\newcommand\muclon[1]{\clearpage\phantomsection\addcontentsline{toc}{chapter}{#1}\vspace*{6pt}\chaphead{#1}}
+\renewcommand\thesection{\thechapter.\arabic{section}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{18pt plus 4pt}{6pt}{\fontsize{16}{19}\selectfont\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{8pt plus 2pt}{6pt}{\fontsize{14}{17}\selectfont\bfseries\raggedright}}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\ }
+% Mục không số ở cấp 2 (1. Lý do chọn đề tài...)
+\newcommand\mucnho[1]{\par\addvspace{18pt}\phantomsection\addcontentsline{toc}{section}{#1}%
+  {\noindent\fontsize{16}{19}\selectfont\bfseries #1\par}\nobreak\vspace{6pt}\@afterheading}
+% a), b) ... trong một mục
+\newcommand\tieumuc[1]{\par\addvspace{6pt}{\noindent\bfseries #1\par}\nobreak\vspace{2pt}\@afterheading}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% ---------- Mục lục: cấp 1 16 pt, cấp 2 14 pt, cấp 3 13 pt; có dấu chấm dẫn ----------
+\renewcommand\@pnumwidth{2em}
+\renewcommand\@tocrmarg{2.6em}
+\renewcommand*\l@chapter[2]{\addpenalty{-\@highpenalty}\vskip 5pt
+  {\fontsize{16}{19}\selectfont\@dottedtocline{0}{0pt}{0pt}{#1}{#2}}}
+\renewcommand*\l@section[2]{{\fontsize{14}{17}\selectfont\@dottedtocline{1}{11pt}{2.6em}{#1}{#2}}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{22pt}{3.2em}}
+\renewcommand\numberline[1]{\hb@xt@\@tempdima{#1.\hfil}}
+\renewcommand*\l@figure{\@dottedtocline{1}{0pt}{5.6em}}
+\let\l@table\l@figure
+\makeatother
+
+% ---------- Chú thích: 9 pt nghiêng màu #44546A; bảng ghi trên, hình ghi dưới ----------
+\definecolor{capcolor}{HTML}{44546A}
+\DeclareCaptionFont{cap}{\fontsize{9}{11}\selectfont\itshape\color{capcolor}}
+\DeclareCaptionListFormat{hinh}{\figurename~#2.}
+\DeclareCaptionListFormat{bang}{\tablename~#2.}
+\captionsetup{font=cap,labelfont=cap,labelsep=period,justification=centering,skip=6pt}
+\captionsetup[figure]{listformat=hinh,position=below}
+\captionsetup[table]{listformat=bang,position=above}
+\renewcommand\figurename{Hình}
+\renewcommand\tablename{Bảng}
+\renewcommand\thefigure{\thechapter.\arabic{figure}}
+\renewcommand\thetable{\thechapter.\arabic{table}}
+
+% Hình: \hinh[chiều rộng]{tệp}{chú thích}{nhãn}
+\newcommand\hinh[4][\linewidth]{\begin{figure}[H]\centering
+  \includegraphics[width=#1,height=0.80\textheight,keepaspectratio]{#2}\caption{#3}\label{#4}\end{figure}}
+% Hình ngang cả trang (sơ đồ rộng)
+\newcommand\hinhngang[3]{\begin{landscape}\begin{figure}[p]\centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{#1}\caption{#2}\label{#3}\end{figure}\end{landscape}}
+\graphicspath{{figures/}}
+
+% Bảng: cột căn trái tự xuống dòng, hàng tiêu đề tô nền và lặp lại khi sang trang
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\definecolor{hd}{HTML}{D9E2F3}
+\newcommand\tbhead[1]{\hline\rowcolor{hd}#1\\\hline\endfirsthead
+  \hline\rowcolor{hd}#1\\\hline\endhead\hline\endfoot}
+\newcommand\bangnho{\small\setlength\LTpre{4pt}\setlength\LTpost{6pt}}
+% mã nguồn: ngắt được sau dấu _ và /
+\newcommand\codeus{\textunderscore\allowbreak}
+\newcommand\codesl{/\allowbreak}
+\newcommand\code[1]{{\let\_\codeus\texttt{#1}}}
+
+% Số trang giữa chân trang
+\pagestyle{plain}
+
+\begin{document}
+
+% ================= TRANG BÌA (viền đơn 3 pt) =================
+\begin{titlepage}
+\AddToShipoutPictureBG*{\AtPageLowerLeft{\setlength\unitlength{1mm}\linethickness{3pt}%
+  \put(15,15){\framebox(180,267){}}}}
+\centering
+\vspace*{0.3cm}
+{\fontsize{18}{22}\selectfont\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI\par}
+\vspace{1.6cm}
+\includegraphics[width=4.2cm]{logo-utc.png}\par
+\vspace{1.2cm}
+{\fontsize{18}{24}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN\par HỌC PHẦN PROJECT 1\par}
+\vspace{1cm}
+{\fontsize{18}{26}\selectfont\bfseries XÂY DỰNG WEBSITE PORTFOLIO\\ THIẾT KẾ NỘI THẤT TÍCH HỢP AI\\ CHO D3 STUDIO\par}
+\vspace{1.6cm}
+{\fontsize{14}{20}\selectfont
+\renewcommand\arraystretch{1.35}
+\begin{tabular}{|p{3.6cm}|p{9.4cm}|}
+\hline
+\textbf{Học phần:} & Project 1 (Class: CNTT VA2) \\ \hline
+\textbf{Giảng viên:} & \textbf{TS. Hoàng Văn Thông} \\ \hline
+\textbf{Nhóm:} & \textbf{Nhóm 6} \\ \hline
+\textbf{Thành viên:} & 1. 232631064 -- Trần Xuân Tuấn (nhóm trưởng)\newline
+2. 232631065 -- Phạm Việt Tùng\newline
+3. 232630974 -- Trần Xuân Bằng \\ \hline
+\end{tabular}\par}
+\vfill
+{\fontsize{14}{18}\selectfont\bfseries Hà Nội, tháng 12 năm 2026\par}
+\vspace*{0.4cm}
+\end{titlepage}
+
+% ================= PHẦN ĐẦU =================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\input{chapters/00-phan-dau}
+
+% ================= NỘI DUNG =================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\input{chapters/01-mo-dau}
+\input{chapters/02-chuong1}
+\input{chapters/03-chuong2}
+\input{chapters/04-chuong3}
+\input{chapters/05-chuong4}
+\input{chapters/06-ket-luan}
+\input{chapters/07-phu-luc}
+
+\end{document}

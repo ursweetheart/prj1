@@ -1,0 +1,156 @@
+% CHƯƠNG 3: TRIỂN KHAI HỆ THỐNG
+\chuong{TRIỂN KHAI HỆ THỐNG}
+
+\section{Kiến trúc hệ thống}
+
+\subsection{Kiến trúc tổng thể}
+
+Hệ thống theo kiến trúc nhiều tầng (Hình~\ref{fig:kien-truc}). \textbf{Tầng giao diện} là một ứng dụng Vue 3 một trang, chia thành nhóm trang cho khách, nhóm trang quản trị nội dung và nhóm trang kinh doanh, cùng dùng lớp \code{api.js}, bộ định tuyến có phân quyền, bộ ghi sự kiện và hộp thoại trợ lý. \textbf{nginx} phục vụ bản dựng tĩnh và chuyển tiếp \code{/api}, \code{/images} vào backend. \textbf{Tầng dịch vụ} FastAPI tổ chức theo các mô-đun nghiệp vụ trong thư mục \code{pipeline/} và một bộ lập lịch nội bộ. \textbf{Tầng dữ liệu} là PostgreSQL + pgvector. Mô hình ảnh (YOLOv8s, SigLIP2) chạy ngay trong tiến trình backend, còn mô hình ngôn ngữ và embedding văn bản được gọi qua Google Vertex AI.
+
+\hinh[0.95\linewidth]{kien-truc.png}{Kiến trúc tổng thể của hệ thống}{fig:kien-truc}
+
+Một số quyết định kiến trúc chính:
+
+\begin{itemize}
+\item \textbf{Một CSDL cho cả dữ liệu và vector:} pgvector cho phép kết hợp điều kiện lọc theo nhãn, trạng thái đã đăng với sắp xếp theo độ giống trong một truy vấn, tránh phải đồng bộ giữa hai hệ thống lưu trữ.
+\item \textbf{Mô hình ảnh chạy cục bộ:} ảnh khách tải lên để tìm kiếm không phải rời máy chủ; chi phí gọi API đám mây chỉ phát sinh cho Gemma và embedding văn bản.
+\item \textbf{Giao diện tách khỏi máy chủ:} bản tĩnh của frontend chạy được trên GitHub Pages; khi không gọi được API, các trang khách dùng dữ liệu dự án tĩnh trong \code{src/data}.
+\end{itemize}
+
+\subsection{Biểu đồ triển khai (Deployment Diagram)}
+
+Hình~\ref{fig:trien-khai} mô tả cách triển khai bằng Docker Compose. Máy chủ chạy ba container: \code{web} (nginx, cổng 8080 ra ngoài), \code{backend} (Uvicorn, cổng 8001, gắn các thư mục mô hình, ảnh và khóa dịch vụ) và \code{db} (PostgreSQL + pgvector, khởi tạo từ \code{schema.sql}). Backend gọi ra ngoài tới Vertex AI, máy chủ OAuth của Google/Facebook, máy chủ SMTP và (tùy chọn) cổng SMS. Song song, bản tĩnh của frontend được GitHub Actions đăng lên GitHub Pages để giới thiệu giao diện.
+
+\hinh{trien-khai.png}{Biểu đồ triển khai của hệ thống}{fig:trien-khai}
+
+\subsection{Bảo mật và phân quyền}
+
+\begin{itemize}
+\item \textbf{Xác thực:} đăng ký, đăng nhập bằng email và mật khẩu (băm Argon2), hoặc qua Google/Facebook OAuth 2.0. Sau khi đăng nhập, máy chủ cấp JWT ký HS256 hạn 60 phút, tự gia hạn khi người dùng còn hoạt động. Quên mật khẩu dùng liên kết đặt lại có hạn dùng, gửi qua email.
+\item \textbf{Phân quyền:} sáu vai trò (\code{visitor}, \code{content}, \code{sales}, \code{architect}, \code{lead\_architect}, \code{admin}). Mỗi endpoint quản trị khai báo danh sách vai trò được phép; giao diện chỉ ẩn trang để thân thiện, quyết định cuối cùng luôn ở máy chủ. Tài khoản tự đăng ký luôn là \code{visitor}; chỉ quản trị viên được nâng vai trò hoặc khóa tài khoản.
+\item \textbf{Bảo vệ nội dung chưa đăng:} ảnh chưa đăng trả 404 (không phải 403) với khách, để không lộ sự tồn tại của nội dung nội bộ.
+\item \textbf{Giới hạn tần suất} theo địa chỉ IP (Bảng~\ref{tab:rate}); vượt giới hạn trả mã 429 kèm \code{Retry-After}.
+\item \textbf{Tệp tải lên:} tìm bằng ảnh chỉ nhận JPG, PNG, WEBP tối đa 8 MB và không lưu ảnh; ảnh dự án chỉ nhân viên được tải.
+\item \textbf{Bí mật cấu hình:} khóa ký JWT, khóa OAuth và khóa API Google AI (tùy chọn) nằm trong \code{backend/.env}; khóa service account \code{sa-key.json} được gắn vào container ở chế độ chỉ đọc. Cả hai đều nằm trong \code{.gitignore}, không đưa lên kho mã.
+\item \textbf{Quyền riêng tư:} thông báo đồng ý thu thập với ba lựa chọn; khách có thể đổi lựa chọn bất cứ lúc nào và yêu cầu xóa dữ liệu của mình; hội thoại tự xóa sau 90 ngày.
+\end{itemize}
+
+{\bangnho
+\begin{longtable}{|L{7.4cm}|L{5cm}|}
+\caption{Giới hạn tần suất gọi API}\label{tab:rate}\\
+\tbhead{\textbf{Chức năng} & \textbf{Giới hạn}}
+Hỏi trợ lý (\code{/chat}) & 20 lần / 60 giây \\ \hline
+Đăng nhập, đăng ký & 10 lần / 60 giây \\ \hline
+Quên mật khẩu & 5 lần / 10 phút \\ \hline
+Gửi yêu cầu tư vấn, gửi bộ sưu tập làm brief & 5 lần / 10 phút \\ \hline
+Tìm bằng ảnh, phát hiện đồ vật & 10 lần / 60 giây \\ \hline
+Gửi sự kiện hành vi & 120 lần / 60 giây \\ \hline
+Trắc nghiệm phong cách & 30 lần / 60 giây \\ \hline
+Thay đổi lựa chọn quyền riêng tư & 5 lần / 60 giây \\ \hline
+\end{longtable}}
+
+\section{Tổ chức mã nguồn}
+
+Mã nguồn nằm trong một kho Git duy nhất. Phần backend có khoảng 19.000 dòng Python (riêng \code{api.py} hơn 2.000 dòng), phần frontend khoảng 10.500 dòng trong 89 tệp.
+
+\begin{footnotesize}
+\begin{verbatim}
+prj1/
+|-- src/                      Frontend Vue 3
+|   |-- api.js                Gọi API, phiên JWT, vai trò, đồng ý thu thập
+|   |-- router/index.js       27 tuyến đường, kiểm tra vai trò (meta.roles)
+|   |-- views/                23 trang (khách, quản trị, kinh doanh)
+|   |-- components/           Thẻ ảnh, bộ lọc, trợ lý, hotspot...
+|   |-- lib/, composables/    Bộ sưu tập, bộ ghi sự kiện, tiện ích
+|   `-- data/, assets/        64 dự án tĩnh và ảnh đã nén
+|-- backend/
+|   |-- api.py, auth.py       115 endpoint REST (FastAPI)
+|   |-- ratelimit.py          Giới hạn tần suất
+|   |-- schema.sql            44 bảng, 14 chỉ mục
+|   |-- pipeline/             Mô-đun nghiệp vụ và AI (processor, search,
+|   |                         assistant, taxonomy, leads, trends, ...)
+|   |-- tests/                Kiểm thử pytest
+|   `-- *.py                  Công cụ: ingest, relabel, eval_*, set_role, ...
+|-- openspec/                 Đặc tả và lịch sử thay đổi
+|-- docker-compose.yml, Dockerfile, nginx.conf
+`-- .github/workflows/        Đăng bản tĩnh lên GitHub Pages
+\end{verbatim}
+\end{footnotesize}
+
+Các mô-đun chính trong \code{backend/pipeline/} được liệt kê ở Bảng~\ref{tab:module}.
+
+{\bangnho
+\begin{longtable}{|L{5.2cm}|L{9.4cm}|}
+\caption{Các mô-đun chính của backend}\label{tab:module}\\
+\tbhead{\textbf{Mô-đun} & \textbf{Trách nhiệm}}
+\code{intake}, \code{processor}, \code{multimodal\_classifier}, \code{color\_extractor}, \code{furniture\_detector}, \code{vision\_embedder}, \code{materials} & Hàng đợi xử lý ảnh khi tải lên: phân loại bằng Gemma 4, trích bảng màu, phát hiện đồ vật, sinh vector SigLIP2, chuẩn hoá tên vật liệu \\ \hline
+\code{search}, \code{explain}, \code{project\_filter} & Tìm bằng mô tả, bằng ảnh, không gian tương tự; giải thích lý do kết quả \\ \hline
+\code{assistant}, \code{topic\_guard}, \code{knowledge}, \code{space\_knowledge}, \code{conversations} & Trợ lý RAG, chủ đề cấm, kho tri thức, tri thức từ ảnh đã đăng, lưu và xóa hội thoại \\ \hline
+\code{taxonomy}, \code{taxonomy\_admin}, \code{discovery}, \code{value\_suggest} & Bộ từ vựng phân loại, gộp và đổi tên giá trị, phát hiện giá trị mới, gợi ý khi gõ \\ \hline
+\code{leads}, \code{notify}, \code{hours} & Khách tiềm năng, phiếu yêu cầu, gửi thông báo, giờ làm việc \\ \hline
+\code{bo\_suu\_tap}, \code{quiz}, \code{projects}, \code{items}, \code{hotspots} & Bộ sưu tập, trắc nghiệm phong cách, dự án, món đồ, hotspot \\ \hline
+\code{behaviour}, \code{rollup}, \code{trends}, \code{taste\_groups} & Ghi sự kiện, tổng hợp hằng đêm, xu hướng, nhóm sở thích \\ \hline
+\code{weekly\_report}, \code{project\_stats}, \code{home\_suggestions} & Báo cáo tuần, hiệu quả dự án, gợi ý trang chủ \\ \hline
+\code{accounts}, \code{password\_links} & Quản lý tài khoản, liên kết đặt lại mật khẩu \\ \hline
+\end{longtable}}
+
+\section{Giao diện và chức năng}
+
+\subsection{Giao diện chung}
+
+Giao diện theo đúng yêu cầu khảo sát: nền tối gần đen, màu nhấn terracotta, chữ không chân, lưới ảnh lớn, không hiệu ứng thừa. Thanh điều hướng gồm Dự án, Không gian, Về chúng tôi, Liên hệ, Bộ sưu tập, nút Đăng nhập và chuyển ngôn ngữ Vi/En; nút “Hỏi trợ lý” luôn nằm ở góc phải dưới. Lần đầu vào trang, khách thấy thông báo đồng ý thu thập dữ liệu với ba lựa chọn Đồng ý, Từ chối, Tùy chỉnh.
+
+\hinh[0.9\linewidth]{ui/trang-chu.png}{Trang chủ với ảnh trình chiếu và thông báo đồng ý thu thập dữ liệu}{fig:ui-home}
+
+\hinh[0.9\linewidth]{ui/trang-chu-luoi.png}{Lưới dự án với bộ lọc Tất cả / Nhà ở / Thương mại}{fig:ui-grid}
+
+\subsection{Giao diện phân hệ khách}
+
+Trang chi tiết dự án hiển thị tên, loại công trình và toàn bộ ảnh theo đúng tỉ lệ gốc, ảnh ngang tràn chiều rộng; bấm vào ảnh để xem toàn màn hình. Mỗi ảnh đã được duyệt có liên kết “Chi tiết không gian” sang trang không gian với hotspot món đồ, bảng màu và các không gian tương tự.
+
+\hinh[0.9\linewidth]{ui/chi-tiet-du-an.png}{Trang chi tiết dự án}{fig:ui-project}
+
+\hinh[0.9\linewidth]{ui/chi-tiet-du-an-anh.png}{Ảnh trong trang dự án, xem theo trình tự cuộn dọc}{fig:ui-project-photo}
+
+Trang Không gian (\code{/khong-gian}) là nơi tập trung các chức năng AI cho khách: bộ lọc đa chiều theo bộ từ vựng phân loại, ô tìm bằng mô tả tự nhiên (giải thích bộ lọc được suy ra từ câu), nút tìm bằng ảnh. Trang này cần backend đang chạy; trên bản tĩnh, trang báo chưa kết nối được máy chủ AI và dẫn khách sang danh sách dự án. Các trang Dịch vụ, Liên hệ và Về chúng tôi được trình bày ở Hình~\ref{fig:ui-services} đến Hình~\ref{fig:ui-about}.
+
+\hinh[0.9\linewidth]{ui/dich-vu.png}{Trang dịch vụ và quy trình làm việc}{fig:ui-services}
+
+\hinh[0.9\linewidth]{ui/lien-he.png}{Trang liên hệ với biểu mẫu gửi yêu cầu tư vấn}{fig:ui-contact}
+
+\hinh[0.9\linewidth]{ui/ve-chung-toi.png}{Trang giới thiệu D3 Studio}{fig:ui-about}
+
+\hinh[0.9\linewidth]{ui/dang-nhap.png}{Trang đăng nhập bằng Google, Facebook hoặc email}{fig:ui-login}
+
+\subsection{Giao diện phân hệ quản trị nội dung và kinh doanh}
+
+Các trang dành cho nhân viên nằm dưới \code{/quan-tri} và \code{/khach-hang}, mỗi trang chỉ hiện với vai trò được phép (Bảng~\ref{tab:trang-quan-tri}).
+
+{\bangnho
+\begin{longtable}{|L{4.1cm}|L{3.3cm}|L{7.2cm}|}
+\caption{Các trang quản trị theo vai trò}\label{tab:trang-quan-tri}\\
+\tbhead{\textbf{Đường dẫn} & \textbf{Vai trò} & \textbf{Chức năng}}
+\code{/quan-tri} & KTS, KTS trưởng, NV nội dung, quản trị & Tải ảnh dự án mới; lọc ảnh theo trạng thái, dự án; sửa nhãn có gợi ý khi gõ; gắn hotspot; chuyển trạng thái hàng loạt, trả về, lưu nội bộ, gỡ ảnh, loại bỏ và khôi phục ảnh tải nhầm \\ \hline
+\code{/quan-tri/phan-loai} & KTS trưởng, quản trị & Cây chiều → giá trị kèm số ảnh; thêm, đổi tên, gộp giá trị; duyệt giá trị mới do AI hoặc nhân viên đề xuất \\ \hline
+\code{/quan-tri/tri-thuc} & NV nội dung, KTS trưởng, quản trị & Soạn mục tri thức (loại, tiêu đề, cụm từ khớp, câu trả lời); trạng thái Nháp / Chờ duyệt / Đang dùng / Tắt; xử lý khoảng trống tri thức; chủ đề cấm \\ \hline
+\code{/quan-tri/mon-do} & KTS, KTS trưởng, quản trị & Thư viện món đồ nội thất, gắn với gói dịch vụ \\ \hline
+\code{/quan-tri/hoi-thoai} & NV nội dung, kinh doanh, KTS trưởng, quản trị & Xem lại hội thoại với trợ lý, câu chưa trả lời được \\ \hline
+\code{/khach-hang} & Kinh doanh, KTS trưởng, quản trị & Danh sách khách tiềm năng theo nguồn (form, brief, chat), ngữ cảnh, ảnh trong bộ sưu tập đã gửi, hồ sơ hành vi \\ \hline
+\code{/quan-tri/xu-huong} & Kinh doanh, KTS trưởng, quản trị & Điểm quan tâm theo giá trị phân loại, xu hướng 7 ngày so với trung bình 4 tuần, xếp hạng, cảnh báo, biểu đồ khách tiềm năng theo tuần \\ \hline
+\code{/quan-tri/hieu-qua} & KTS, KTS trưởng, kinh doanh, quản trị & Hiệu quả từng dự án: lượt xem, lượt lưu, khách tiềm năng \\ \hline
+\code{/quan-tri/tai-khoan} & Quản trị viên & Tìm tài khoản, lọc theo vai trò, đổi vai trò, khóa / mở khóa kèm lý do \\ \hline
+\end{longtable}}
+
+\section{Triển khai và vận hành}
+
+Toàn bộ hệ thống khởi chạy bằng một lệnh \code{docker compose up -d --build} ở thư mục gốc; trang web có tại \code{http://localhost:8080/prj1/}. Khi chạy lần đầu, CSDL được khởi tạo tự động từ \code{schema.sql}; trọng số mô hình không nằm trong image mà ở thư mục \code{backend/models} (YOLO khoảng 22 MB, SigLIP2 khoảng 1,5 GB), tự tải về ở lần dùng đầu. Backend dùng PyTorch bản CPU nên chạy được trên máy không có GPU.
+
+Các công việc vận hành thường gặp:
+
+\begin{itemize}
+\item \textbf{Nạp ảnh dự án:} \code{ingest\_projects.py} đưa ảnh của các dự án vào CSDL ở trạng thái Nháp (không tự đăng); chạy lại không ghi đè những gì kiến trúc sư đã sửa.
+\item \textbf{Nạp tri thức trợ lý:} soạn tệp JSON theo mẫu \code{kb/template.json} rồi nạp bằng \code{python -m pipeline.assistant}; lệnh nạp báo lỗi khi thiếu trường, trùng tiêu đề và cảnh báo nếu còn dữ liệu mẫu.
+\item \textbf{Cấp vai trò:} tài khoản tự đăng ký là \code{visitor}; quản trị viên đầu tiên được cấp bằng \code{set\_role.py}, sau đó dùng trang \code{/quan-tri/tai-khoan}.
+\item \textbf{Tác vụ định kỳ:} bộ lập lịch kiểm tra mỗi 10 phút: gửi báo cáo tuần vào thứ Hai từ 8:00 (UTC+7), tổng hợp số liệu ngày hôm trước từ 1:00, gửi thông báo khách tiềm năng đến ngoài giờ, xóa hội thoại quá 90 ngày. Các tác vụ có thể tắt bằng biến môi trường.
+\item \textbf{Đánh giá chất lượng AI:} các công cụ \code{eval\_labels.py}, \code{eval\_assistant.py}, \code{eval\_photo\_rag.py} đo độ đúng của nhãn, của trợ lý và điểm tương đồng khi trả lời từ mô tả ảnh.
+\end{itemize}

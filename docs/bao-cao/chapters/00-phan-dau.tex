@@ -1,0 +1,91 @@
+% Phần đầu: Lời cảm ơn, Bảng phân công, Mục lục, Danh mục hình và bảng, Danh mục từ viết tắt, Lời nói đầu
+\muclon{LỜI CẢM ƠN}
+
+Trước hết, nhóm chúng em xin gửi lời cảm ơn chân thành tới quý thầy cô Khoa Công nghệ thông tin, Trường Đại học Giao thông Vận tải đã trang bị cho chúng em nền tảng kiến thức về phân tích thiết kế hệ thống, cơ sở dữ liệu và phát triển phần mềm, là cơ sở để nhóm thực hiện học phần Project~1.
+
+Đặc biệt, nhóm xin bày tỏ lòng biết ơn tới giảng viên hướng dẫn đã định hướng đề tài, góp ý về cách khảo sát, cách mô hình hóa nghiệp vụ và cách trình bày báo cáo trong suốt quá trình thực hiện.
+
+Nhóm cũng xin cảm ơn đội ngũ D3 Studio đã dành thời gian trả lời bảng khảo sát, cung cấp ảnh các công trình đã thực hiện và chia sẻ cách làm việc thực tế của một studio thiết kế nội thất. Những thông tin đó giúp đề tài bám sát nhu cầu thật thay vì chỉ dựa trên giả định.
+
+Do thời gian và kinh nghiệm còn hạn chế, báo cáo không tránh khỏi thiếu sót. Nhóm rất mong nhận được ý kiến đóng góp của thầy cô để hoàn thiện sản phẩm và báo cáo.
+
+\vspace{12pt}
+\hfill\begin{tabular}{c}\textit{Hà Nội, tháng 12 năm 2026}\\ \textbf{Nhóm sinh viên thực hiện}\end{tabular}
+
+% ------------------------------------------------------------------
+\muclon{BẢNG PHÂN CÔNG CÔNG VIỆC}
+
+Công việc được chia theo năm phân hệ của biểu đồ phân rã chức năng và các use case tương ứng (Bảng~\ref{tab:fr}). Phần giao diện chung của website phía khách do Phạm Việt Tùng đảm nhiệm.
+
+{\bangnho
+\begin{longtable}{|C{0.8cm}|L{2.8cm}|L{3.4cm}|L{7.1cm}|}
+\tbhead{\textbf{STT} & \textbf{Họ và tên} & \textbf{Phân hệ, use case} & \textbf{Công việc đảm nhiệm}}
+1 & Trần Xuân Tuấn \newline 232631064 \newline (Nhóm trưởng) &
+\textbf{3. Quản trị nội dung và xuất bản:} UC12–UC17, UC25, UC26 \newline
+\textbf{4. Phân tích hành vi và xu hướng:} UC21–UC23 \newline
+\textbf{5. Nền tảng và quản trị hệ thống:} UC24, UC27 &
+Tải ảnh hàng loạt qua hàng đợi xử lý (UC12); gợi ý nhãn, bảng màu, đồ vật bằng Gemma 4, YOLOv8s, K-Means (UC25) và sinh mô tả, văn bản thay thế (UC26); quy trình duyệt năm bước, trả về, lưu nội bộ, gỡ ảnh, loại bỏ (UC14); quản lý bộ từ vựng phân loại (UC15); quản lý tri thức trợ lý (UC16); hotspot và thư viện món đồ (UC17); ghi nhận hành vi theo mức đồng ý (UC21); bảng xu hướng, hiệu quả dự án (UC22); bộ lập lịch và báo cáo tuần (UC23); tài khoản, OAuth Google/Facebook, phân quyền sáu vai trò (UC24); sinh vector SigLIP2 và lập chỉ mục (UC27). \newline
+Việc chung: khảo sát yêu cầu với D3 Studio; phân tích nghiệp vụ và vẽ các biểu đồ; thiết kế CSDL PostgreSQL + pgvector; đóng gói Docker Compose; đặc tả OpenSpec. \\ \hline
+2 & Phạm Việt Tùng \newline 232631065 & Giao diện chung phía khách &
+Thiết kế và xây dựng giao diện phía khách: thanh điều hướng, ảnh hero dạng trình chiếu, trang chủ với lưới dự án và bộ lọc Tất cả / Nhà ở / Thương mại; trang danh sách và trang chi tiết dự án (64 dự án thật, ảnh đã nén); trang dịch vụ \code{/dich-vu}; thống nhất bộ biểu tượng và kiểu nút toàn trang; gỡ bỏ giao diện ước tính chi phí theo yêu cầu của chủ studio; cấu hình triển khai GitHub Pages. \\ \hline
+3 & Trần Xuân Bằng \newline 232630974 &
+\textbf{1. Khám phá và tìm kiếm portfolio:} UC01–UC06 \newline
+\textbf{2. Tương tác cá nhân và tư vấn:} UC07–UC09, UC11 &
+Lọc đa chiều và sắp xếp ở trang Không gian, bộ lọc giữ trong URL (UC01); xem chi tiết dự án và ảnh toàn màn hình (UC02); không gian tương tự (UC03); tìm bằng ảnh tải lên, kèm lý do kết quả (UC04); tìm bằng mô tả tự nhiên, giải thích bộ lọc suy ra (UC05); trắc nghiệm phong cách (UC06); bộ sưu tập: lưu ảnh, chia sẻ, giữ khi đăng nhập (UC07) và gửi làm phiếu yêu cầu thiết kế (UC08); trợ lý ảo RAG, chủ đề cấm, chuyển tiếp sang người thật (UC09); biểu mẫu yêu cầu tư vấn và khách tiềm năng ngoài giờ (UC11). \newline
+Việc chung: kiểm thử chức năng phía khách (TC-08 đến TC-21). \\ \hline
+\end{longtable}}
+
+% ------------------------------------------------------------------
+\makeatletter
+\muclon{MỤC LỤC}
+\@starttoc{toc}
+
+\muclon{DANH MỤC HÌNH ẢNH VÀ BẢNG BIỂU}
+{\noindent\fontsize{14}{17}\selectfont\bfseries Danh mục hình ảnh\par}\vspace{4pt}
+\@starttoc{lof}
+\vspace{12pt}
+{\noindent\fontsize{14}{17}\selectfont\bfseries Danh mục bảng biểu\par}\vspace{4pt}
+\@starttoc{lot}
+\makeatother
+
+% ------------------------------------------------------------------
+\muclon{DANH MỤC TỪ VIẾT TẮT}
+
+{\bangnho
+\begin{longtable}{|L{2.6cm}|L{6cm}|L{5.4cm}|}
+\tbhead{\textbf{Từ viết tắt} & \textbf{Tiếng Anh} & \textbf{Ý nghĩa}}
+AI & Artificial Intelligence & Trí tuệ nhân tạo \\ \hline
+API & Application Programming Interface & Giao diện lập trình ứng dụng \\ \hline
+BFD & Business Function Diagram & Biểu đồ phân rã chức năng \\ \hline
+CI & Continuous Integration & Tích hợp liên tục \\ \hline
+CSDL & -- & Cơ sở dữ liệu \\ \hline
+DFD & Data Flow Diagram & Biểu đồ luồng dữ liệu \\ \hline
+ERD & Entity Relationship Diagram & Mô hình thực thể liên kết \\ \hline
+FR & Functional Requirement & Yêu cầu chức năng \\ \hline
+JWT & JSON Web Token & Mã thông báo xác thực dạng JSON \\ \hline
+KTS & -- & Kiến trúc sư \\ \hline
+LLM & Large Language Model & Mô hình ngôn ngữ lớn \\ \hline
+NFR & Non-Functional Requirement & Yêu cầu phi chức năng \\ \hline
+NV & -- & Nhân viên \\ \hline
+OAuth & Open Authorization & Chuẩn ủy quyền đăng nhập qua bên thứ ba \\ \hline
+RACI & Responsible, Accountable, Consulted, Informed & Ma trận trách nhiệm \\ \hline
+RAG & Retrieval-Augmented Generation & Sinh câu trả lời có truy xuất tri thức \\ \hline
+REST & Representational State Transfer & Kiểu kiến trúc API qua HTTP \\ \hline
+SEO & Search Engine Optimization & Tối ưu cho máy tìm kiếm \\ \hline
+SMTP & Simple Mail Transfer Protocol & Giao thức gửi thư điện tử \\ \hline
+SPA & Single Page Application & Ứng dụng web một trang \\ \hline
+SQL & Structured Query Language & Ngôn ngữ truy vấn có cấu trúc \\ \hline
+UC & Use Case & Ca sử dụng \\ \hline
+UI & User Interface & Giao diện người dùng \\ \hline
+UML & Unified Modeling Language & Ngôn ngữ mô hình hóa thống nhất \\ \hline
+YOLO & You Only Look Once & Mô hình phát hiện đối tượng trong ảnh \\ \hline
+\end{longtable}}
+
+% ------------------------------------------------------------------
+\muclon{LỜI NÓI ĐẦU}
+
+Với một studio thiết kế nội thất, hình ảnh các công trình đã hoàn thành là tài sản bán hàng quan trọng nhất. Khách hàng thường không bắt đầu bằng một bản yêu cầu rõ ràng mà bằng cảm nhận: “tôi thích căn phòng này”, “tông màu này hợp với nhà tôi”. Vì vậy, cách một studio trưng bày portfolio và giúp khách tìm đúng không gian mình thích ảnh hưởng trực tiếp tới khả năng biến người xem thành khách hàng.
+
+D3 Studio là một studio tư vấn thiết kế kiến trúc, nội thất và diễn họa 3D tại Hà Nội. Trước khi có đề tài, ảnh công trình của studio nằm rải rác trên máy của từng thành viên và được giới thiệu chủ yếu qua Behance, nơi khách không lọc được theo phong cách, loại phòng hay tông màu, và studio cũng không biết khách quan tâm tới điều gì. Đề tài “Xây dựng website portfolio thiết kế nội thất tích hợp AI cho D3 Studio” ra đời để giải quyết các vấn đề đó: một website trưng bày tiếng Việt, kèm các công cụ AI giúp gán nhãn ảnh tự động, tìm không gian bằng ảnh hoặc bằng lời mô tả, trợ lý hỏi đáp dựa trên chính nội dung của studio, và thu thập hành vi (khi khách đồng ý) để nhận ra xu hướng.
+
+Báo cáo được tổ chức như sau. Phần \textbf{Mở đầu} nêu lý do, mục tiêu và ý nghĩa của đề tài. \textbf{Chương 1} trình bày kết quả khảo sát, phạm vi, công nghệ và kế hoạch thực hiện. \textbf{Chương 2} phân tích yêu cầu và thiết kế hệ thống bằng các biểu đồ BFD, use case, hoạt động, lớp, tuần tự và mô hình dữ liệu. \textbf{Chương 3} mô tả kiến trúc, tổ chức mã nguồn, giao diện và cách triển khai. \textbf{Chương 4} trình bày cách kiểm thử và đánh giá kết quả. Cuối cùng là phần \textbf{Kết luận}, tài liệu tham khảo và các phụ lục gồm biểu đồ chi tiết và hướng dẫn cài đặt.

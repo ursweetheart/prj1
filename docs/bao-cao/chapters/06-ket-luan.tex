@@ -1,0 +1,45 @@
+% KẾT LUẬN và TÀI LIỆU THAM KHẢO
+\muclon{KẾT LUẬN}
+
+\mucnho{1. Kiến thức và kỹ năng thu nhận được}
+
+Qua học phần Project~1, nhóm đã đi trọn một vòng phát triển phần mềm với khách hàng thật. Về \textbf{phân tích thiết kế}, nhóm luyện cách biến câu trả lời khảo sát thành vấn đề, yêu cầu và quy tắc nghiệp vụ, rồi mô hình hóa bằng BFD, DFD, use case, biểu đồ hoạt động, lớp, tuần tự và ERD; đồng thời nhận ra rằng mô hình khái niệm cần được đơn giản hóa hợp lý khi cài đặt. Về \textbf{công nghệ}, nhóm làm quen với FastAPI, Vue 3, PostgreSQL và pgvector, Docker Compose, cũng như cách đưa các mô hình AI (YOLO, SigLIP2, Gemma) vào một sản phẩm thực tế: đặt ngưỡng tin cậy, dẫn nguồn, kiểm soát nội dung sinh ra và luôn để con người duyệt lần cuối. Về \textbf{làm việc nhóm}, nhóm học cách chia nhánh Git theo thành viên, mô tả thay đổi trước khi lập trình bằng OpenSpec, và xử lý yêu cầu thay đổi giữa chừng (bỏ phần ước tính chi phí theo mong muốn của chủ studio).
+
+\mucnho{2. Đánh giá sản phẩm}
+
+Sản phẩm đáp ứng năm mục tiêu đặt ra: website portfolio tiếng Việt đúng phong cách studio mong muốn với 64 dự án thật; bộ lọc đa chiều dựa trên bộ từ vựng phân loại do studio tự quản lý; gán nhãn tự động; tìm kiếm bằng ảnh, bằng mô tả và không gian tương tự; trợ lý hỏi đáp có dẫn nguồn và không nêu giá; ghi nhận hành vi có đồng ý, bảng xu hướng, báo cáo tuần và khách tiềm năng kèm ngữ cảnh. Hệ thống có 115 endpoint REST, 44 bảng dữ liệu, sáu vai trò người dùng và quy trình xuất bản nhiều bước bảo vệ thông tin nhạy cảm của chủ nhà. Các chức năng phía khách đã được kiểm thử thủ công và đạt; bộ kiểm thử tự động của frontend đạt 89/89 ca.
+
+Bên cạnh đó, sản phẩm còn các hạn chế đã nêu ở mục 4.4.2: chưa đo các chỉ tiêu chất lượng AI và hiệu năng, chưa kiểm thử hết các phân hệ nhân viên, CI chưa chạy kiểm thử, một số nội dung giới thiệu còn là dữ liệu mẫu.
+
+\mucnho{3. Hướng phát triển tiếp theo}
+
+\begin{itemize}
+\item Khi studio duyệt đủ ảnh, đo độ chính xác gán nhãn (NFR-10), độ liên quan của gợi ý tương tự (NFR-11) và thời gian đăng một dự án (NFR-12); dùng nhãn KTS đã sửa để cải thiện gợi ý.
+\item Hoàn thành kiểm thử các phân hệ nhân viên, thử trên điện thoại thật; đưa pytest và Vitest vào GitHub Actions.
+\item Đặt bộ lọc nhiều chiều vào trang Dự án; bổ sung khối “dự án tương tự” ở cấp dự án.
+\item Kết xuất phía máy chủ hoặc tạo trang tĩnh trước cho SEO; thêm dữ liệu có cấu trúc schema.org.
+\item Mở rộng quản lý khách tiềm năng thành vòng đời đầy đủ (mới, đã liên hệ, đủ điều kiện, đã hẹn khảo sát, ký hợp đồng hoặc thất bại) nếu studio muốn theo dõi trong hệ thống.
+\item Triển khai lên máy chủ thật với tên miền riêng, HTTPS, sao lưu CSDL định kỳ; tách bộ lập lịch và bộ đếm giới hạn tần suất ra khỏi tiến trình API khi cần chạy nhiều máy chủ.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\muclon{TÀI LIỆU THAM KHẢO}
+
+\newcounter{tlthk}
+\begin{list}{[\arabic{tlthk}]}{\usecounter{tlthk}\setlength\leftmargin{1.1cm}\setlength\labelwidth{0.9cm}\setlength\itemsep{2pt}}
+\item I. Sommerville, \textit{Software Engineering}, 10th ed. Pearson, 2016.
+\item M. Fowler, \textit{UML Distilled: A Brief Guide to the Standard Object Modeling Language}, 3rd ed. Addison-Wesley, 2003.
+\item P. Lewis \textit{et al.}, “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,” in \textit{Advances in Neural Information Processing Systems 33 (NeurIPS)}, 2020.
+\item M. Tschannen \textit{et al.}, “SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features,” arXiv:2502.14786, 2025.
+\item Ultralytics, “YOLOv8 Documentation.” [Trực tuyến]. Địa chỉ: \url{https://docs.ultralytics.com}
+\item G. Ilharco \textit{et al.}, “OpenCLIP.” [Trực tuyến]. Địa chỉ: \url{https://github.com/mlfoundations/open_clip}
+\item Google Cloud, “Vertex AI Documentation: Gemma open models and text embeddings.” [Trực tuyến]. Địa chỉ: \url{https://cloud.google.com/vertex-ai/docs}
+\item S. Ramírez, “FastAPI Documentation.” [Trực tuyến]. Địa chỉ: \url{https://fastapi.tiangolo.com}
+\item Vue.js Team, “Vue.js 3 Guide.” [Trực tuyến]. Địa chỉ: \url{https://vuejs.org/guide}
+\item The PostgreSQL Global Development Group, “PostgreSQL 16 Documentation.” [Trực tuyến]. Địa chỉ: \url{https://www.postgresql.org/docs/16}
+\item A. Kane, “pgvector: Open-source vector similarity search for Postgres.” [Trực tuyến]. Địa chỉ: \url{https://github.com/pgvector/pgvector}
+\item Docker Inc., “Docker Compose Documentation.” [Trực tuyến]. Địa chỉ: \url{https://docs.docker.com/compose}
+\item M. Jones, J. Bradley, N. Sakimura, “JSON Web Token (JWT),” RFC 7519, IETF, 2015.
+\item D. Hardt, “The OAuth 2.0 Authorization Framework,” RFC 6749, IETF, 2012.
+\item Fission AI, “OpenSpec: spec-driven development for AI coding assistants.” [Trực tuyến]. Địa chỉ: \url{https://github.com/Fission-AI/OpenSpec}
+\end{list}
