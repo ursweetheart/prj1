@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "D3 (docker db)",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "d3",
+      "Username": "d3",
+      "SSLMode": "prefer"
+    }
+  }
+}

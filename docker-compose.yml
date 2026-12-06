@@ -1,5 +1,6 @@
 # Whole stack: docker compose up -d --build  ->  http://localhost:8080/prj1/
 # Only the database (dev with npm run dev + uvicorn): docker compose up -d db
+# Database browser only: docker compose up -d pgadmin  ->  http://localhost:5050
 name: prj1  # keeps the existing volume prj1_pgdata
 services:
   db:
@@ -41,5 +42,19 @@ services:
     ports: ["8080:80"]
     depends_on: [backend]
 
+  # Browse the database: http://localhost:5050 (login admin@d3studio.vn / d3admin; the server's password is d3)
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@d3studio.vn
+      PGADMIN_DEFAULT_PASSWORD: d3admin
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro  # the d3 database, already registered
+    ports: ["127.0.0.1:5050:80"]  # this machine only
+    depends_on: [db]
+
 volumes:
   pgdata:
+  pgadmin:
