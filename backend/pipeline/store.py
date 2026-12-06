@@ -23,11 +23,13 @@ ON CONFLICT (relative_path) DO UPDATE SET
   hotspots=EXCLUDED.hotspots, embedding=EXCLUDED.embedding,
   review_status = CASE WHEN space.review_status = 'loai_bo' THEN 'draft' ELSE space.review_status END,
   ly_do_duyet = CASE WHEN space.review_status = 'loai_bo' THEN NULL ELSE space.ly_do_duyet END
+WHERE space.review_status IN ('draft', 'loai_bo') OR %s
 """  # review_status kept on re-ingest (the architect's decision), except a discarded photo uploaded again comes back
 # to draft: the upload is deliberate, it must not land in the hidden tab (discard-draft-photos)
 
 
-def save_records(records: list[SpaceRecord]) -> int:
+def save_records(records: list[SpaceRecord], overwrite: bool = True) -> int:
+    """overwrite=False (the upload queue): a photo past Nháp keeps its row; the scripts re-process the library on purpose."""
     with psycopg.connect(DSN) as conn:
         register_vector(conn)
         for r in records:
@@ -42,6 +44,7 @@ def save_records(records: list[SpaceRecord]) -> int:
                 c.space_type if c else None, c.design_style if c else None,  # the AI's proposal (labelling-queue-feedback)
                 c.space_type_confidence if c else None,
                 r.embedding_model if r.embedding is not None else None,  # class-6 VectorAnh.ten_mo_hinh (admin-tools)
+                overwrite,  # stage-scoped-editing: closes the race where a photo advanced after its re-upload was accepted
             ))
             folder = r.relative_path.split("/", 1)[0]  # project-catalog: a new photo joins its folder's project
             conn.execute("UPDATE space SET du_an_slug = %s WHERE relative_path = %s AND du_an_slug IS NULL",

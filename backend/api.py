@@ -56,6 +56,28 @@ PENDING_VALUE = ("(SELECT COALESCE(jsonb_object_agg(u.bang_chung->>'chieu', u.te
 # QT-01 / seq-6 (publishing-workflow): draft -> "Chờ biên tập" (content edits, SEO) -> "Chờ duyệt" -> ... -> published
 NEXT = {"draft": "editing", "editing": "in_review", "in_review": "approved", "approved": "cleared", "cleared": "published"}
 ADVANCE_ROLES = {"draft": STAFF, "editing": {"content", *APPROVERS}}  # every later step: APPROVERS only
+# stage-scoped-editing: each stage opens only its own work. nhan = room type, style, materials, hotspots, new-value
+# suggestions; chu = caption, alt text. A stage or group not listed is closed to everyone but admin.
+EDIT_RULES = {
+    "draft": {"nhan": {"architect", "lead_architect"}, "chu": {"architect", "lead_architect"}},  # KTS writes the first caption
+    "editing": {"chu": {"content", "architect", "lead_architect"}},  # content editor and architect polish it together
+    "in_review": {"nhan": {"lead_architect"}, "chu": {"content", "lead_architect"}},
+}
+GROUP_VI = {"nhan": "nhãn, vật liệu, hotspot", "chu": "mô tả và alt text"}
+REOPEN = {"published": "Gỡ khỏi website để sửa", "noi_bo": "Mở lại", "loai_bo": "Khôi phục"}  # others: "Trả về nháp"
+
+
+def _may_edit(status: str, group: str, user) -> None:
+    """409: closed at this stage (a workflow action reopens it); 403: open at this stage, but not this role's job."""
+    if user["role"] == "admin":  # the highest role edits at every stage; every edit is still in review_log
+        return
+    stage = STATUS_VI.get(status, status)
+    roles = EDIT_RULES.get(status, {}).get(group)
+    if not roles:
+        raise HTTPException(409, f"«{stage}»: không sửa {GROUP_VI[group]} ở bước này. "
+                                 f"Hãy «{REOPEN.get(status, 'Trả về nháp')}» trước.")
+    if user["role"] not in roles:
+        raise HTTPException(403, f"«{stage}»: sửa {GROUP_VI[group]} không phải việc của vai trò này ở bước này.")
 
 
 def _check_value(dim: str, field: str, code: Optional[str]):
@@ -411,10 +433,18 @@ def ingest(files: list[UploadFile] = File(...), project: str = Form(""), user=De
             if len(data) > MAX_UPLOAD:
                 refused.append({"name": name, "ly_do": "Ảnh quá lớn, tối đa 8 MB."})
                 continue
+            rel = (folder / name).relative_to(IMG_DIR).as_posix()
+            # stage-scoped-editing: a re-upload replaces only a draft (or a discarded photo); checked before writing
+            old = c.execute("SELECT review_status FROM space WHERE relative_path = %s", (rel,)).fetchone()
+            ghi_de = bool(old) and old["review_status"] not in ("draft", "loai_bo")
+            if ghi_de and user["role"] != "admin":
+                st = old["review_status"]
+                refused.append({"name": name, "ly_do": f"Ảnh này đang ở «{STATUS_VI.get(st, st)}». "
+                                                       f"Hãy «{REOPEN.get(st, 'Trả về nháp')}» trước khi thay ảnh."})
+                continue
             folder.mkdir(exist_ok=True)
             (folder / name).write_bytes(data)
-            rel = (folder / name).relative_to(IMG_DIR).as_posix()
-            tid = intake.enqueue(c, INGEST_KIND, {"relative_path": rel}, user["id"])
+            tid = intake.enqueue(c, INGEST_KIND, {"relative_path": rel, **({"ghi_de": True} if ghi_de else {})}, user["id"])
             tasks.append({"id": tid, "relative_path": rel, "trang_thai": "dang_xu_ly"})
     return {"tasks": tasks, "refused": refused}
 
@@ -494,21 +524,22 @@ def review(space_id: int, body: Review, tasks: BackgroundTasks, user=Depends(req
                         "FROM space WHERE id=%s FOR UPDATE", (space_id,)).fetchone()
         if not row:
             raise HTTPException(404, "space not found")
-        if user["role"] == "content" and (body.hotspots is not None or set(sent) - TEXT
-                                          or row["review_status"] not in ("editing", "in_review")
-                                          or (body.advance and row["review_status"] != "editing")):
-            raise HTTPException(403, "content editors may only edit the caption and alt text of spaces being edited or in "
-                                     "review, and send edited ones to review")
-        if changes := {k: v for k, v in sent.items() if v != row[k]}:
-            c.execute(f"UPDATE space SET {', '.join(k + '=%s' for k in changes)} WHERE id=%s", (*changes.values(), space_id))
-            _log(c, space_id, user, "edit", {"from": {k: row[k] for k in changes}, "to": changes})
-            if {"space_type", "design_style"} & set(changes):
-                label_feedback.record(c, space_id, user["id"])  # seq-1 b21: corrected labels, for model evaluation
+        changes = {k: v for k, v in sent.items() if v != row[k]}
+        kept = None
         if body.hotspots is not None:
             objs = (row["hotspots"] or {}).get("objects", [])
             if bad := [h.index for h in body.hotspots if h.index >= len(objs)]:
                 raise HTTPException(422, f"no detected object at index {bad[0]}")
             kept = [{**objs[h.index], "label_vi": h.label_vi} for h in body.hotspots]  # coordinates stay as detected
+            kept = None if kept == objs else kept  # unchanged: nothing to check or write
+        for group in sorted({"chu" if k in TEXT else "nhan" for k in changes} | ({"nhan"} if kept is not None else set())):
+            _may_edit(row["review_status"], group, user)  # stage-scoped-editing: only real changes are checked
+        if changes:
+            c.execute(f"UPDATE space SET {', '.join(k + '=%s' for k in changes)} WHERE id=%s", (*changes.values(), space_id))
+            _log(c, space_id, user, "edit", {"from": {k: row[k] for k in changes}, "to": changes})
+            if {"space_type", "design_style"} & set(changes):
+                label_feedback.record(c, space_id, user["id"])  # seq-1 b21: corrected labels, for model evaluation
+        if kept is not None:
             c.execute("UPDATE space SET hotspots = jsonb_set(hotspots, '{objects}', %s) WHERE id=%s", (Jsonb(kept), space_id))
             _log(c, space_id, user, "hotspots", {"kept": [h.index for h in body.hotspots], "of": len(objs)})
         if body.advance:
@@ -524,7 +555,7 @@ class SuggestValue(BaseModel):
     force: bool = False  # the reviewer saw "Did you mean …?" and still wants the new word
 
 
-SUGGEST_FIELDS = "id, relative_path, caption, materials, palette, hotspots, space_type, design_style"
+SUGGEST_FIELDS = "id, relative_path, caption, materials, palette, hotspots, space_type, design_style, review_status"
 
 
 def _wait_on_suggestion(c, space, dim, text, user, draft) -> int:
@@ -553,6 +584,7 @@ def suggest_value(space_id: int, body: SuggestValue, user=Depends(require(*STAFF
         row = c.execute(f"SELECT {SUGGEST_FIELDS} FROM space WHERE id = %s FOR UPDATE", (space_id,)).fetchone()
         if not row:
             raise HTTPException(404, "space not found")
+        _may_edit(row["review_status"], "nhan", user)  # stage-scoped-editing: suggest only where labels are open
         return row
 
     with _db() as c:
@@ -697,7 +729,8 @@ class SetTags(BaseModel):
 
 @app.put("/spaces/tags")
 def set_tags(body: SetTags, user=Depends(require(*STAFF))):
-    """Human tags (loai_cong_trinh, muc_dau_tu, ...): replaces that dimension's human values on the chosen spaces."""
+    """Human tags (loai_cong_trinh, muc_dau_tu, ...): replaces that dimension's human values on the chosen spaces.
+    Open at every stage (stage-scoped-editing): they describe the project, not the photo."""
     if body.dimension in AI_DIMS:
         raise HTTPException(422, f"{body.dimension} follows the AI labels; edit space_type / design_style / materials instead")
     with _db() as c:
@@ -1384,13 +1417,15 @@ def detect_objects(space_id: int, user=Depends(require(*STAFF))):
 def save_hotspots(space_id: int, body: HotspotsIn, user=Depends(require(*STAFF))):
     """Replace a photo's hotspots with the editor's list: add, move, delete, rename, link to an item (seq-14 b13-14)."""
     with _db() as c:
-        row = c.execute("SELECT hotspots FROM space WHERE id = %s FOR UPDATE", (space_id,)).fetchone()
+        row = c.execute("SELECT hotspots, review_status FROM space WHERE id = %s FOR UPDATE", (space_id,)).fetchone()
         if not row:
             raise HTTPException(404, "no such space")
         try:
             doc = items.validate_hotspots(c, row["hotspots"], [h.model_dump() for h in body.hotspots])
         except items.Invalid as e:
             raise _item_error(e)
+        if doc != row["hotspots"]:
+            _may_edit(row["review_status"], "nhan", user)  # stage-scoped-editing
         c.execute("UPDATE space SET hotspots = %s WHERE id = %s", (Jsonb(doc), space_id))
         objs = doc["objects"]
         _log(c, space_id, user, "hotspots", {"truoc": len((row["hotspots"] or {}).get("objects", [])), "sau": len(objs),

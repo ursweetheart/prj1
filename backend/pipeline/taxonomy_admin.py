@@ -196,7 +196,8 @@ def edit_value(conn, user, value_id, ten=None, mo_ta=None, syn=None) -> dict:
 
 
 def merge(conn, user, source_id, target_id) -> dict:
-    """Source's tags (and mirrored space columns) move to the target; the source is deleted."""
+    """Source's tags (and mirrored space columns) move to the target; the source is deleted.
+    Every stage, published included: a vocabulary decision reaches every photo (exempt from stage-scoped-editing)."""
     if source_id == target_id:
         raise Invalid("cannot merge a value into itself")
     src, dst = _value(conn, source_id), _value(conn, target_id)

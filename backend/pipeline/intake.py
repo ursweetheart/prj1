@@ -98,7 +98,7 @@ def process_photo(conn, task, ctx):
         raise FileNotFoundError(f"không thấy tệp {rel}")
     with GPU_LOCK:
         rec = ctx["processor"]().process_image(path, base_dir=ctx.get("img_dir", IMG_DIR))
-    save_records([rec])
+    save_records([rec], overwrite=bool(task["du_lieu"].get("ghi_de")))  # set only for an admin's re-upload past Nháp
     space_id = conn.cursor(row_factory=tuple_row).execute("SELECT id FROM space WHERE relative_path = %s",
                                                           (rec.relative_path,)).fetchone()[0]
     conn.execute("INSERT INTO review_log (space_id, user_id, action, detail) VALUES (%s, %s, 'ingest', %s)",

@@ -137,7 +137,7 @@ def test_write_roles(world, as_role):
 
 def test_save_shows_on_space_and_logs(world, as_role):
     sid, it = world.space(), world.item(nha_cung_cap=SUPPLIER)
-    h = as_role("architect")
+    h = as_role("admin")  # the space is published: only an admin edits it there (stage-scoped-editing)
     r = client.put(f"/spaces/{sid}/hotspots", headers=h, json={"hotspots": [
         {"index": 0, "x": 0.45, "y": 0.72, "label_vi": "Sofa vải", "mon_do_id": it["id"]},
         {"x": 0.1, "y": 0.2, "label_vi": "Đèn thả"}]})

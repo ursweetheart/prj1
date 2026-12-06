@@ -62,6 +62,7 @@
       <input v-model="onlyReturned" type="checkbox"> Chỉ ảnh bị trả về
     </label>
     <p v-if="moved" class="small" style="margin-top:12px" role="status">{{ moved }}</p>
+    <p v-if="STAGE_HINT[status]" class="small rv-hint">Bước này: {{ STAGE_HINT[status] }}</p>
 
     <p v-if="error" class="small" style="margin-top:16px;color:var(--danger)" role="alert">{{ error }}</p>
     <p v-else-if="!rows.length" class="small" style="margin-top:20px">{{ loading ? 'Đang tải…' : 'Không có không gian nào ở trạng thái này.' }}</p>
@@ -84,7 +85,7 @@
       <ul class="stack" style="margin-top:12px;gap:14px;list-style:none;padding:0">
         <li v-for="r in g.rows" :key="r.id" class="form-ok" style="gap:16px;flex-wrap:wrap;align-items:flex-start">
           <input v-if="canSelect" type="checkbox" :checked="selected.has(r.id)" @change="toggle(r.id)" :aria-label="'Chọn ' + r.relative_path">
-          <button type="button" class="thumb" :aria-label="'Sửa điểm nóng của ' + r.relative_path" :disabled="!isStaff" @click="openHotspots(r)">
+          <button type="button" class="thumb" :aria-label="'Sửa điểm nóng của ' + r.relative_path" :disabled="!nhan" @click="openHotspots(r)">
             <img :srcset="imageSrcset(r) || null" sizes="200px" :src="imageUrl(r.relative_path)" :alt="r.alt_text" loading="lazy">
           </button>
           <div class="stack" style="flex:1;min-width:260px;gap:10px">
@@ -96,7 +97,7 @@
               {{ r.ly_do_duyet.ly_do }}
             </p>
             <div v-if="isStaff" class="row g10" style="flex-wrap:wrap">
-              <TagInput v-for="t in TYPED" :key="t.dim" v-model="r[t.col]" :values="tagValues[t.dim]" :id="t.dim + r.id"
+              <TagInput v-for="t in (nhan ? TYPED : [])" :key="t.dim" v-model="r[t.col]" :values="tagValues[t.dim]" :id="t.dim + r.id"
                         :label="t.label + ' ' + r.id" :busy="!!suggesting[r.id + t.dim]" @suggest="suggest(r, t, $event)" />
               <select v-for="d in humanDims" :key="d.id" class="txt" :value="(r.tags[d.id] || [''])[0]" :aria-label="d.label + ' ' + r.id"
                       @change="tagOne(r, d.id, $event.target.value)">
@@ -105,13 +106,13 @@
               </select>
             </div>
             <!-- seq-1 b17: what the AI proposed, with its confidence; under 70% it says so in words, not colour alone -->
-            <p v-if="isStaff && TYPED.some(t => r[t.ai])" class="small rv-ai">
+            <p v-if="nhan && TYPED.some(t => r[t.ai])" class="small rv-ai">
               <span v-for="t in TYPED.filter(t => r[t.ai])" :key="'ai' + t.dim">
                 {{ t.label }} AI: {{ nameOf(t.dim, r[t.ai]) }}<template v-if="r[t.conf] != null"> · <span class="num">{{ pct(r[t.conf]) }}%</span></template>
                 <strong v-if="r[t.conf] != null && r[t.conf] < 0.7" class="rv-unsure">AI chưa chắc</strong>
               </span>
             </p>
-            <template v-for="t in TYPED" :key="'s' + t.dim">
+            <template v-for="t in (nhan ? TYPED : [])" :key="'s' + t.dim">
               <p v-if="offer[r.id + t.dim]" class="rv-offer" role="status">
                 Có phải ý bạn là <strong>{{ nameOf(t.dim, offer[r.id + t.dim].ma) }}</strong>?
                 <span v-if="offer[r.id + t.dim].ly_do" class="small">{{ offer[r.id + t.dim].ly_do }}</span>
@@ -127,21 +128,20 @@
             <p v-if="redrafted[r.id]" class="small rv-wait" role="status">
               AI đã soạn lại mô tả và alt text theo «{{ redrafted[r.id] }}». Sửa nếu cần rồi bấm Lưu.
             </p>
-            <template v-if="canEditText">
+            <template v-if="chu">
               <div class="field"><label :for="'cap' + r.id">Mô tả</label>
                 <textarea :id="'cap' + r.id" v-model="r.caption" rows="2"></textarea></div>
               <div class="field"><label :for="'alt' + r.id">Alt text (SEO)</label>
                 <input :id="'alt' + r.id" v-model="r.alt_text"></div>
             </template>
-            <p v-else class="small">{{ r.caption }}</p>
-            <div v-if="isStaff" class="field"><label :for="'mat' + r.id">Vật liệu (cách nhau bằng dấu phẩy)</label>
+            <div v-if="nhan" class="field"><label :for="'mat' + r.id">Vật liệu (cách nhau bằng dấu phẩy)</label>
               <input :id="'mat' + r.id" v-model="r.materialsText"></div>
 
             <HotspotEditor v-if="hs.id === r.id" :space-id="r.id" :src="imageUrl(r.relative_path)" :objects="hs.objects"
                            @saved="hs.id = null; saved = r.id" @close="hs.id = null" />
 
             <div class="row g10" style="flex-wrap:wrap">
-              <button v-if="canEditText || isStaff" class="btn btn-secondary" type="button" @click="save(r)">Lưu</button>
+              <button v-if="nhan || chu" class="btn btn-secondary" type="button" @click="save(r)">Lưu</button>
               <!-- greyed until the photo is ticked: moving a photo on is a deliberate choice, not a stray click -->
               <button v-if="canAdvance && NEXT_STATUS[status] !== 'cleared'" class="btn btn-primary" type="button"
                       :disabled="!selected.has(r.id)" :title="selected.has(r.id) ? null : 'Tick chọn ảnh này trước'"
@@ -196,7 +196,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   APPROVERS, NEXT_STATUS, RETURNABLE, imageSrcset, STAFF, STATUS_VI, advanceSpaces, discardSpaces, getSpace, getTaxonomy, hasRole,
-  imageUrl, keepInternal, listSpaces, projectOf, reopenSpaces, restoreSpaces, returnSpaces, reviewSpace, setTags, suggestValue, toFacet, unpublishSpaces,
+  imageUrl, keepInternal, listSpaces, projectOf, reopenSpaces, restoreSpaces, returnSpaces, reviewSpace, mayEdit, setTags, suggestValue, toFacet, unpublishSpaces,
   uploadAll
 } from '@/api'
 import HotspotEditor from '@/components/HotspotEditor.vue'
@@ -249,7 +249,17 @@ const isStaff = computed(() => hasRole(STAFF))
 // architects send drafts to review; only the lead architect approves, clears and publishes
 const canAdvance = computed(() => status.value in NEXT_STATUS && (status.value === 'draft' ? isStaff.value
   : status.value === 'editing' ? hasRole(['content', ...APPROVERS]) : hasRole(APPROVERS)))
-const canEditText = computed(() => isStaff.value || (hasRole(['content']) && ['editing', 'in_review'].includes(status.value)))
+// stage-scoped-editing: only the groups open at this stage are shown (admins see all)
+const nhan = computed(() => mayEdit(status.value, 'nhan'))
+const chu = computed(() => mayEdit(status.value, 'chu'))
+const STAGE_HINT = {
+  draft: 'KTS kiểm tra nhãn, vật liệu, điểm nóng và viết mô tả đầu tiên.',
+  editing: 'NV nội dung cùng KTS hoàn thiện mô tả và alt text.',
+  in_review: 'KTS trưởng duyệt; sửa nhãn nếu sai, NV nội dung chỉnh câu chữ.',
+  approved: 'Chỉ xác nhận quyền công bố. Muốn sửa nội dung thì trả về nháp.',
+  cleared: 'Chỉ xuất bản. Muốn sửa nội dung thì trả về nháp.',
+  published: 'Đang trên website. Muốn sửa thì gỡ khỏi website trước.'
+}
 
 const groups = computed(() => {
   const by = {}
@@ -311,10 +321,11 @@ async function upload() {
 
 /* ── edit ───────────────────────────────────────────────────────────── */
 function save(r) {
-  const body = isStaff.value
-    ? { space_type: r.space_type, design_style: r.design_style, caption: r.caption, alt_text: r.alt_text,
-        materials: r.materialsText.split(',').map(m => m.trim()).filter(Boolean) }
-    : { caption: r.caption, alt_text: r.alt_text }
+  const body = {
+    ...(nhan.value && { space_type: r.space_type, design_style: r.design_style,
+      materials: r.materialsText.split(',').map(m => m.trim()).filter(Boolean) }),
+    ...(chu.value && { caption: r.caption, alt_text: r.alt_text })
+  }
   return run(async () => { await reviewSpace(r.id, body); saved.value = r.id; delete redrafted[r.id] })
 }
 
@@ -450,6 +461,7 @@ getTaxonomy()
 .rv-offer { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px }
 .rv-offer .small { flex-basis: 100%; color: var(--dim) }
 .rv-wait { margin: 0; color: var(--warn) }
+.rv-hint { margin: 14px 0 0; color: var(--dim) }
 .rv-ai { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--dim) }
 .rv-unsure { margin-left: 6px; color: var(--warn); font-weight: 600 }
 .rv-warn { margin: 0; color: var(--danger) }
