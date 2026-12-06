@@ -20,8 +20,11 @@ ON CONFLICT (relative_path) DO UPDATE SET
   space_type_ai=EXCLUDED.space_type_ai, design_style_ai=EXCLUDED.design_style_ai,
   space_type_confidence=EXCLUDED.space_type_confidence, mo_hinh_nhung=EXCLUDED.mo_hinh_nhung,
   caption=EXCLUDED.caption, alt_text=EXCLUDED.alt_text, palette=EXCLUDED.palette,
-  hotspots=EXCLUDED.hotspots, embedding=EXCLUDED.embedding
-"""  # review_status deliberately not updated: keep architect's decision on re-ingest
+  hotspots=EXCLUDED.hotspots, embedding=EXCLUDED.embedding,
+  review_status = CASE WHEN space.review_status = 'loai_bo' THEN 'draft' ELSE space.review_status END,
+  ly_do_duyet = CASE WHEN space.review_status = 'loai_bo' THEN NULL ELSE space.ly_do_duyet END
+"""  # review_status kept on re-ingest (the architect's decision), except a discarded photo uploaded again comes back
+# to draft: the upload is deliberate, it must not land in the hidden tab (discard-draft-photos)
 
 
 def save_records(records: list[SpaceRecord]) -> int:
